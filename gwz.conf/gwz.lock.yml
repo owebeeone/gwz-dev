@@ -38,6 +38,15 @@ members:
     detached: false
     dirty: true
     materialized: true
+  mem_gwz_crates:
+    path: gwz-crates
+    source_id: src_gwz_crates
+    source_kind: git
+    commit: 09b4e7f4b1a51e945b12b6c5adb4e3ca00fb89f7
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
   mem_gwz_credential:
     path: gwz-credential
     source_id: src_gwz_credential

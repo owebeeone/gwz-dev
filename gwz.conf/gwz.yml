@@ -187,3 +187,15 @@ members:
     url: git@github.com:owebeeone/gwz-pm-evidence.git
     fetch: true
     push: true
+- id: mem_gwz_crates
+  path: gwz-crates
+  type: git
+  source_id: src_gwz_crates
+  active: true
+  desired:
+    branch: main
+  remotes:
+  - name: origin
+    url: git@github.com:owebeeone/gwz-crates.git
+    fetch: true
+    push: true
