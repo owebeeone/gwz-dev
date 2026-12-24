@@ -60,10 +60,10 @@ members:
     path: gwz-pm-evidence
     source_id: src_gwz_pm_evidence
     source_kind: git
-    commit: 2f664caa060ebff3513e1fea93b408364db79e51
+    commit: 404fec6eb61c440b95e57c73a2e7b1437e6ed51a
     branch: main
     detached: false
-    dirty: true
+    dirty: false
     materialized: true
   mem_gwz_py:
     path: gwz-py
