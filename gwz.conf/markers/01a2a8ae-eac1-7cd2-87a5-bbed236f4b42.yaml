@@ -1,0 +1,190 @@
+schema: gwz.marker/v0
+gwz_commit_id: 01a2a8ae-eac1-7cd2-87a5-bbed236f4b42
+workspace_id: ws_default
+created_at: '1798126362826'
+created_by:
+  actor_id: unknown
+root:
+  path: .
+  before_commit: bd8bffaccfafc7a4dbcf2f86f9b7a5e243f92b1c
+  branch: main
+selected_targets:
+- mem_gwz_cli
+- mem_gwz_core
+- mem_gwz_py
+- '@root'
+committed_targets:
+- mem_gwz_cli
+- mem_gwz_core
+- mem_gwz_py
+- '@root'
+members:
+  mem_git2_rs:
+    path: git2-rs
+    source_id: src_git2_rs
+    source_kind: git
+    commit: d13951f7e0bfb6e0efcee1207ac5b140adefa455
+    branch: codex/per-remote-transport
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_cli:
+    path: gwz-cli
+    source_id: src_gwz_cli
+    source_kind: git
+    commit: 5207d363fea27c7a47354095ec62d1d1cc41f93f
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_core:
+    path: gwz-core
+    source_id: src_gwz_core
+    source_kind: git
+    commit: 1a77f1e0bc14061ee1285019560b3f0915a92b17
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_core_evidence:
+    path: gwz-core-evidence
+    source_id: src_gwz_core_evidence
+    source_kind: git
+    commit: 6efe2e3436a26970963ad204f2bc97f67b5b34e4
+    branch: main
+    detached: false
+    dirty: true
+    materialized: true
+  mem_gwz_credential:
+    path: gwz-credential
+    source_id: src_gwz_credential
+    source_kind: git
+    commit: 6d78c593a4c57f7fece73d38ebe836e15219af15
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_git:
+    path: gwz-git
+    source_id: src_gwz_git
+    source_kind: git
+    commit: 9bc4ea9ee5d575fbe248ccf53ec164767a786d71
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_pm_evidence:
+    path: gwz-pm-evidence
+    source_id: src_gwz_pm_evidence
+    source_kind: git
+    commit: 404fec6eb61c440b95e57c73a2e7b1437e6ed51a
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_py:
+    path: gwz-py
+    source_id: src_gwz_py
+    source_kind: git
+    commit: f3c9b6c8d0d2eb092e3fc013e128993850bcd005
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_sspi:
+    path: gwz-sspi
+    source_id: src_gwz_sspi
+    source_kind: git
+    commit: 6f83551783907f7e7018213e9da98c4a8a7f64ef
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_gwz_transport:
+    path: gwz-transport
+    source_id: src_gwz_transport
+    source_kind: git
+    commit: 92b8923a157c68a63ca7b875bf8201c864b9c77c
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_libgit2:
+    path: libgit2
+    source_id: src_libgit2
+    source_kind: git
+    commit: b172e3d187a4b6866fd9f696f40a1b8e7f56d348
+    branch: codex/local-fetch-noncommit-1.9.7
+    detached: false
+    dirty: false
+    materialized: true
+  mem_taut:
+    path: taut
+    source_id: src_taut
+    source_kind: git
+    commit: 5cd26a16f44cf8ae3a44b1ac334553d2765e3dab
+    detached: true
+    dirty: false
+    materialized: true
+  mem_taut_shape:
+    path: taut-shape
+    source_id: src_taut_shape
+    source_kind: git
+    commit: 89916c4d017123d7c16f094eb2fba6ece98facc0
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_taut_shape_py:
+    path: taut-shape-py
+    source_id: src_taut_shape_py
+    source_kind: git
+    commit: da79bfb74376802edcd25049ed4ce29de814db44
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+  mem_taut_shape_rs:
+    path: taut-shape-rs
+    source_id: src_taut_shape_rs
+    source_kind: git
+    commit: 959f0f048a671347c0940962c5299ae117d92f8a
+    branch: main
+    detached: false
+    dirty: false
+    materialized: true
+merge:
+  merge_id: merge_op_323_1798126362679_0001
+  operation_id: op_323_1798126362679
+  source_ref: refs/gwz/local-imports/xfer_05eae2805980b0aece0c9b18c19db873
+  selected_targets:
+  - mem_gwz_cli
+  - mem_gwz_core
+  - mem_gwz_py
+  - '@root'
+  participants:
+    '@root':
+      target_kind: root
+      target_branch: main
+      before_commit: 376635096d347f26f2b69088263bad6046ac9995
+      source_commit: 09b51e049befbb51d86d88eb7d9056ed51bad889
+      resulting_commit: bd8bffaccfafc7a4dbcf2f86f9b7a5e243f92b1c
+    mem_gwz_cli:
+      target_kind: member
+      target_branch: main
+      before_commit: 4506ef734f13d2bf38955a957df6ac011724b71d
+      source_commit: 5207d363fea27c7a47354095ec62d1d1cc41f93f
+      resulting_commit: 5207d363fea27c7a47354095ec62d1d1cc41f93f
+    mem_gwz_core:
+      target_kind: member
+      target_branch: main
+      before_commit: b5de36cebeedd851257cf58da0093d414249b447
+      source_commit: 1a77f1e0bc14061ee1285019560b3f0915a92b17
+      resulting_commit: 1a77f1e0bc14061ee1285019560b3f0915a92b17
+    mem_gwz_py:
+      target_kind: member
+      target_branch: main
+      before_commit: 9234a3b198df43f583641fdf2be7ef7de0f43172
+      source_commit: f3c9b6c8d0d2eb092e3fc013e128993850bcd005
+      resulting_commit: f3c9b6c8d0d2eb092e3fc013e128993850bcd005
+  root_merge_commit: bd8bffaccfafc7a4dbcf2f86f9b7a5e243f92b1c
