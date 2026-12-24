@@ -24,7 +24,7 @@ members:
     path: gwz-core
     source_id: src_gwz_core
     source_kind: git
-    commit: 1a77f1e0bc14061ee1285019560b3f0915a92b17
+    commit: 08b6c1766a359d90114cbb8c3837c19552a7eceb
     branch: main
     detached: false
     dirty: false
