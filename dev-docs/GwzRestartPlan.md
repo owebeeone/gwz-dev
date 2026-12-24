@@ -3,8 +3,9 @@
 Date: 2026-12-24. Status: **decision page 1 answered by the operator on 2026-12-24: D1 to D7 as recommended, D8 to D13
 stand. The operator approved the cut-over and its push the same day ("You can push"); `main` is now 1.0.21 and the
 previous main is `main-old` in gwz-core, gwz-cli and gwz-py.** Asked for by the operator on 2026-12-24.
-**State 2026-12-25:** phase 1 is on `main` with green CI; its release (step 1.7) waits for the operator. Probes P1, P4 and
-P5 are finished; **decision page 2, SSH part (§7.2), waits for answers.** P2 and P3 (HTTPS) have not started.
+**State 2026-12-25:** phase 1 is on `main` with green CI; the operator said not to release 1.0.22 yet. Probes P1, P4 and P5
+are finished and **D14 and D15 are answered (§7.2): `russh`, and the libgit2 fork stays.** Next is phase 3. P2 and P3 (HTTPS)
+have not started.
 
 - **Deliverable:** this plan. **May be changed when approved:** gwz-core, gwz-cli, gwz-py, one new repository, the
   gwz-dev root (member list, locks, Bazel lists), and gwz-git in the separate Git track (§8, phase 8). **Reference
@@ -352,7 +353,7 @@ probe was written. `TCP_NODELAY` must be set with any library: without it a reus
 on Linux. `russh` reports a connection lost during sign-in as a refusal, so gwz must tell the two apart. It brings about
 120 more packages and the tokio runtime. **Not run:** the real Windows agent service and Pageant (L26, attended).
 
-**P4, libgit2: no fork.** All rows pass on three systems with published `git2` 0.21 and `libgit2-sys` 0.18.8: a transport
+**P4, libgit2: gwz could do without the fork.** (The operator kept it, D15.) All rows pass on three systems with published `git2` 0.21 and `libgit2-sys` 0.18.8: a transport
 per remote with no global registration, the exact failure kind in 64 of 64 cases, and a local fetch of refs that are not
 commits. 349 lines, or 416 with the types a fork would need too; 120 are `unsafe`. Three things to carry:
 
@@ -379,9 +380,12 @@ The conflict is with L42, "a running `git commit`, hook or signer finishes" on t
 
 | | Question | Options | Recommendation and effect |
 |---|---|---|---|
-| D14 | SSH library | (a) `russh`; (b) libssh2 with OpenSSL, everyone who builds on Windows installs Perl, and gwz writes its own agent handling | **(a).** Closes L18, L19 and L23. The released `cargo install gwz` works on Windows with nothing set by hand |
-| D15 | libgit2 | (a) published packages; (b) keep the fork and its upkeep | **(a).** Closes the fork question for steps 4.2 and phase 8. If a `git2` update breaks the internal, gwz stays on the older version until the glue is fixed |
-| D16 | The first Ctrl-C while `gwz commit` runs Git, a hook or a signer | (a) it ends that commit at once, as plain Git does; repositories already committed stay committed and are listed; (b) it lets the running commit finish and then stops, which cannot be kept on Windows when signing asks for a passphrase, nor for some Linux hooks | **(a).** One rule everywhere, and what Git users expect. Changes L42. It needs less code: no signal blocking. Helpers, network and pagers stay as L42 says |
+| D14 | SSH library | (a) `russh`; (b) libssh2 with OpenSSL, everyone who builds on Windows installs Perl, and gwz writes its own agent handling | **Answered 2026-12-25: (a), `russh`.** Closes L18, L19 and L23 |
+| D15 | libgit2 | (a) published packages; (b) keep the fork | **Answered 2026-12-25: (b), keep the fork** unless there is a very good reason not to. Recommended was (a), and the evidence does not support it: the fork is about 95 lines of binding and one line of C, clone works through the normal call, and gwz should not need the 120 `unsafe` lines or the reliance on a `git2` internal (read from the diffs, not built). A later `git2` or libgit2 change is fixed in the fork |
+| D16 | The first Ctrl-C while `gwz commit` runs Git, a hook or a signer | (a) it ends that commit at once, as plain Git does; (b) it lets the running commit finish and then stops, which cannot be kept on Windows when signing asks for a passphrase, nor for some Linux hooks | Not answered. **Default until the operator says otherwise: as in 1.0.21**, where gwz has no handler of its own and Ctrl-C reaches Git directly, which is (a). The part of L42 about commits, hooks and signers waits |
+
+What D15 needs: the fork's two packages have only name placeholders on crates.io, so they must be published before the first
+release that uses them (step 4.9), or `cargo install gwz` cannot build.
 
 P2 and P3 bring their own questions later: the HTTPS stack, and whether Windows sign-in needs a child of its own.
 
@@ -468,7 +472,7 @@ to L43 each have a passing test.
 | Step | Goal | Limit | |
 |---|---|---:|---|
 | 4.1 | `gwz-connect` gains the seam and its test kit, run directly and through a child process | 400 | |
-| 4.2 | libgit2 over the seam, by the P4 result | 400 | after 4.1 |
+| 4.2 | libgit2 over the seam, through the fork's transport per remote (D15). Core, CLI and gwz-git all use the fork, so one libgit2 is linked | 400 | after 4.1 |
 | 4.3 | **One command first:** `gwz fetch` of one member over the seam, with one agent key and no pool, built from `main` on three platforms. Its code counts towards 4.5 to 4.7, and each later step extends what this command does | 800 | after 4.2 |
 | 4.4 | `gwz-pool`, from old main's rules and tests | 2 × 500 | A |
 | 4.5 | `gwz-ssh`: connect, host keys, key exchange | 2 × 500 | A |
@@ -524,7 +528,7 @@ alone; closing the client frees everything. L8, L9a, L48 and L48a each have a pa
 ### Phase 8. Git library (separate track, not transport)
 
 Runs in its own lane any time after phase 3, and never blocks a transport phase. Adopt gwz-git for reading; remove the
-`git fetch` workaround (L49), if P4 found a way without the fork or the fix is in a published libgit2; native commit and
+`git fetch` workaround (L49), through the fork's fix (D15); native commit and
 tag where they match Git exactly; `gwz log` with a path filter without one process per commit. Limit 500 per step.
 **Exit:** D6 holds and is tested with no `git` on the path.
 
