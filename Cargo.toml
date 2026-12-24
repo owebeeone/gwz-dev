@@ -22,6 +22,7 @@ members = [
 exclude = [
     "taut-shape-rs",
     "gwz-core",
+    "gwz-crates",
     "gwz-transport",
     "gwz-git",
     "gwz-sspi",
