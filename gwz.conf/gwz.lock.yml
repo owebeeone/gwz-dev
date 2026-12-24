@@ -33,7 +33,7 @@ members:
     path: gwz-core-evidence
     source_id: src_gwz_core_evidence
     source_kind: git
-    commit: 6efe2e3436a26970963ad204f2bc97f67b5b34e4
+    commit: 8750ee1654f8e5814ea04760c2e5a88264a145c2
     branch: main
     detached: false
     dirty: true

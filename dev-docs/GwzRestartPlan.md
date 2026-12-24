@@ -2,7 +2,9 @@
 
 Date: 2026-12-24. Status: **decision page 1 answered by the operator on 2026-12-24: D1 to D7 as recommended, D8 to D13
 stand. The operator approved the cut-over and its push the same day ("You can push"); `main` is now 1.0.21 and the
-previous main is `main-old` in gwz-core, gwz-cli and gwz-py. Next is phase 1.** Asked for by the operator on 2026-12-24.
+previous main is `main-old` in gwz-core, gwz-cli and gwz-py.** Asked for by the operator on 2026-12-24.
+**State 2026-12-25:** phase 1 is on `main` with green CI; its release (step 1.7) waits for the operator. Probes P1, P4 and
+P5 are finished; **decision page 2, SSH part (§7.2), waits for answers.** P2 and P3 (HTTPS) have not started.
 
 - **Deliverable:** this plan. **May be changed when approved:** gwz-core, gwz-cli, gwz-py, one new repository, the
   gwz-dev root (member list, locks, Bazel lists), and gwz-git in the separate Git track (§8, phase 8). **Reference
@@ -331,6 +333,58 @@ published `sspi` Rust crate was tested on 3 October and cannot use the logged-in
 limits where P1 changes them. If a probe is inconclusive, the simplest option that meets R1 to R5 wins; it is not
 extended.
 
+### 7.1 Results of P1, P4 and P5 (2026-12-25)
+
+The pass rules were written before the first run and not changed. Raw results are in the private evidence member
+(`campaigns/transport-restart-probes/`).
+
+**P1, SSH library: `russh`.** The only candidate that passed every row on macOS, Linux and Windows.
+
+| | Result |
+|---|---|
+| `russh` 0.67 | 0 failed key exchanges in 20,000 connections on each system. Cancels a silent agent, a dead address and a silent server in 0.2 s. All key types, including Ed25519 host keys on Windows. Builds with plain `cargo install` once gwz sets its `prebuilt-nasm` feature |
+| libssh2, system crypto (today's) | Out: on Windows no Ed25519 host keys even with the build flag, and the flag must be set by hand. Its agent call hung for more than 8 s with no way to stop it (macOS, Linux) |
+| libssh2 with OpenSSL | Out: does not build on Windows without installing Perl. Same agent hang |
+| Installed `ssh` | Out: connection sharing works with neither Windows' nor Git's `ssh` |
+
+Speed does not separate them. A first figure of 0.39 s against 0.59 s for a reused GitHub exchange came mostly from how the
+probe was written. `TCP_NODELAY` must be set with any library: without it a reused exchange took 47 ms instead of 1.5 ms
+on Linux. `russh` reports a connection lost during sign-in as a refusal, so gwz must tell the two apart. It brings about
+120 more packages and the tokio runtime. **Not run:** the real Windows agent service and Pageant (L26, attended).
+
+**P4, libgit2: no fork.** All rows pass on three systems with published `git2` 0.21 and `libgit2-sys` 0.18.8: a transport
+per remote with no global registration, the exact failure kind in 64 of 64 cases, and a local fetch of refs that are not
+commits. 349 lines, or 416 with the types a fork would need too; 120 are `unsafe`. Three things to carry:
+
+- Clone copies the remote **without** its transport and silently used libgit2's own SSH, against R8. The glue avoids this, and
+  gwz should also build libgit2 without `ssh` and `https` once each route is replaced (tried for `ssh://` on macOS only).
+- The glue relies on one internal of `git2`, checked when it runs. An update of `git2` can turn that into a refusal.
+- A full local import takes 5 to 10 times as long as `git fetch`, the same as libgit2 today, and cannot be cancelled yet.
+
+**P5, child processes: yes for stopping them, with one conflict.** A stuck child and what it started are gone within 0.1 s, and
+also when gwz itself is killed. Windows does this with a job; macOS and Linux need a small watcher process beside each
+child. A new process group does not keep Ctrl-C from Git Bash programs or Windows' `ssh-keygen` (corrects L41). Children
+that may ask a question must run one at a time, since a terminal serves one group. gwz without a console must start its
+children detached on Windows, or `ssh-keygen` hangs. If gwz is killed during a prompt on Windows, the console stays with
+echo off.
+
+The conflict is with L42, "a running `git commit`, hook or signer finishes" on the first Ctrl-C:
+
+- **Windows:** a signer must share the console to ask for its passphrase, and there Ctrl-C ends it. No way passes.
+- **Linux:** a hook run by `dash` that reads the terminal ends too (inferred from two measured facts).
+- **Danger:** with a new process group on Windows, Ctrl-C cut a pre-commit hook short and Git **still made the commit**, 4
+  times in 4. That way must not be used, whatever is decided.
+
+### 7.2 Decision page 2, SSH part
+
+| | Question | Options | Recommendation and effect |
+|---|---|---|---|
+| D14 | SSH library | (a) `russh`; (b) libssh2 with OpenSSL, everyone who builds on Windows installs Perl, and gwz writes its own agent handling | **(a).** Closes L18, L19 and L23. The released `cargo install gwz` works on Windows with nothing set by hand |
+| D15 | libgit2 | (a) published packages; (b) keep the fork and its upkeep | **(a).** Closes the fork question for steps 4.2 and phase 8. If a `git2` update breaks the internal, gwz stays on the older version until the glue is fixed |
+| D16 | The first Ctrl-C while `gwz commit` runs Git, a hook or a signer | (a) it ends that commit at once, as plain Git does; repositories already committed stay committed and are listed; (b) it lets the running commit finish and then stops, which cannot be kept on Windows when signing asks for a passphrase, nor for some Linux hooks | **(a).** One rule everywhere, and what Git users expect. Changes L42. It needs less code: no signal blocking. Helpers, network and pagers stay as L42 says |
+
+P2 and P3 bring their own questions later: the HTTPS stack, and whether Windows sign-in needs a child of its own.
+
 ## 8. Phases and steps
 
 Each phase ends in a release or a decision. Steps marked with the same letter can run at the same time. Sizes are
@@ -522,6 +576,5 @@ unchanged: the types around each have changed.
   rather than the operator's words. So "330" measures the load, not distinct choices.
 - Three independent readers attacked the draft, on lost learnings, feasibility against the 1.0.21 source, and history.
   Their 34 findings are folded in; the corrected text has not been reviewed again.
-- `russh` and libcurl were checked through web search and published source listings only.
+- libcurl was checked through web search and published source listings only.
 - Size limits rest on judgement. That is why they stop work instead of predicting it.
-- This file is uncommitted, and brings the active documents to 82 until step 0.5.
