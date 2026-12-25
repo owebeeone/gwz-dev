@@ -1090,9 +1090,11 @@ name = "gwz-credentials"
 version = "0.1.0"
 dependencies = [
  "aws-lc-rs",
+ "base64ct",
  "cfg-if",
  "gwz-connect",
  "gwz-process",
+ "pageant",
  "russh",
  "tokio",
 ]
@@ -1173,6 +1175,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "gwz-pool"
+version = "0.1.0"
+dependencies = [
+ "gwz-connect",
+]
+
+[[package]]
 name = "gwz-process"
 version = "0.1.0"
 dependencies = [
@@ -1224,6 +1233,8 @@ dependencies = [
  "gwz-connect",
  "gwz-credentials",
  "gwz-git-url",
+ "gwz-pool",
+ "gwz-process",
  "russh",
  "tokio",
 ]
