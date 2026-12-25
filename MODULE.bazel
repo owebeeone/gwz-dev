@@ -110,7 +110,7 @@ crate.spec(
 )
 crate.spec(
     package = "chrono",
-    version = "=0.4.45",
+    version = "=0.4.46",
     default_features = False,
     features = [
         "clock",
