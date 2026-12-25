@@ -13,7 +13,7 @@ have not started.
 - **"Old main"** is the branch `main-old`. **"1.0.21"** is gwz-cli v1.0.21, gwz-py v1.0.21 and gwz-core v1.0.20.
 - **Replaces:** `GwzTransportRemovalPlan.md` (now in `history/`), and §4 and §8 of `GwzBaseline1021Review.md`. That review's
   findings about the 1.0.21 code still stand, except where §6 corrects them.
-- Sizes are production lines and are **limits, not forecasts**: a step stops at twice its limit, a crate at its limit.
+- Sizes are production lines and are **limits, not forecasts**: a step stops at three times its limit (operator, 2026-12-25; it was twice), a crate at its limit.
   Old main passed its estimates by 3 to 9 times.
 
 ## 1. The answer in short
@@ -490,6 +490,23 @@ members and limits of 8 and 32, on three platforms. L1 to L26 each have a passin
 
 If a problem appears in the field, users go back to the previous release (D4).
 
+**New estimate, 2026-12-25, from the sizes phase 3 really had.** Phase 3 came out about one and a half times its plan, but
+not evenly. A crate that stands by itself stayed at or under its size (git addresses 362 of 400, credential helpers 294 of
+400, processes 1,000 of 1,000). A step that has to reach every command took about twice its size (3.6: about 875 against
+450). So in phase 4 only 4.2 and 4.8, which do that, are raised:
+
+| Step | Planned | Expected | Why |
+|---|---:|---:|---|
+| 4.1 The seam and its test kit | 400 | 450 | Stands by itself |
+| 4.2 libgit2 over the seam, on the fork | 400 | 700 to 800 | Core, CLI and gwz-git move together |
+| 4.3 One command first | (800) | | Its code is part of 4.5 to 4.7 |
+| 4.4 `gwz-pool` | 1,000 | 900 to 1,000 | Rules and tests exist on old main |
+| 4.5 `gwz-ssh`: connect, host keys | 1,000 | 800 to 1,000 | `russh` does the key exchange; the probe needed 311 lines for a whole client |
+| 4.6 `gwz-credentials`: agents, key files | 900 | 900 to 1,000 | `russh` talks to agents, the Windows pipe and Pageant |
+| 4.7 `gwz-ssh`: sign-in, streaming, cancel | 1,500 | 1,000 to 1,500 | As 4.5 |
+| 4.8 The programs use it; the old route goes | 400 | 800 to 900 | Reaches CLI, gwz-py and the output |
+| **Total** | **5,600** | **5,550 to 6,650** | At phase 3's average overrun it would be 8,400 |
+
 ### Phase 5. HTTPS release
 
 | Step | Goal | Limit | |
@@ -544,13 +561,13 @@ broken within a week of being made.
 | Libraries built before use; replacements unfinished | ⚙ Every step is shown through a command built from `main`; by the end of its phase every crate has a caller in the released program, and the code it replaces is gone |
 | The same thing built twice | ⚙ Capability table and same-code finder. Every step brief starts with "what already exists", with paths, and checks that the files it forbids are not the ones it needs |
 | Documents reviewed in place of trying | Two rounds at most, then a prototype. One review per phase; two reviewers only for the wire format, secrets and releases |
-| Ran far past estimates | ⚙ Twice a step's limit, or a crate's limit, **stops the work** |
+| Ran far past estimates | ⚙ Three times a step's limit, or a crate's limit, **stops the work** |
 | Windows found late | Windows is built and tested in the same step, with a named error for blocked programs. Each run records the machine's security state |
 | Too many lanes | At most three; none may depend on another's unmerged interface |
 | Two build shapes | ⚙ No build switch for unfinished code |
 | "Nearly done" | Progress is the list of phase exits that pass through a released command, and the count of steps left |
 
-**Stop rules (D7).** Any one stops the phase and brings a one-page report: a step at twice its limit, or a crate at its
+**Stop rules (D7).** Any one stops the phase and brings a one-page report: a step at three times its limit, or a crate at its
 limit; the number of steps left not falling for two weeks; six weeks without a release; a third structural fault in the
 same crate; a need for a second stack, a build switch or an import from gwz-core; a phase needing more than two
 decisions that page 1 and page 2 did not cover.
