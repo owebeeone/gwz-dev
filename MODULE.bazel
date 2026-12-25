@@ -4,50 +4,37 @@
 # workspace-internal deps are plain // labels.
 #
 # TWO Cargo workspaces (workspace layout Option A, operator ruling 2026-09-05; dev-docs/
-# GwzLocalCloneDesign.md §11 item 14), TWO crate_universe hubs:
-#   //:Cargo.toml + //:Cargo.lock                  the outer workspace, members = ["gwz-cli"];
-#                                                  gwz-core is `exclude`d and reached by path.
-#   //gwz-core:Cargo.toml + //gwz-core:Cargo.lock  gwz-core's own workspace, members = crates/*.
-# crate_universe refuses manifests from different Cargo workspaces inside one `from_cargo`
-# ("manifests are not allowed to from from different workspaces"), so:
-#   @gwz_core_crates  from_cargo on //gwz-core:Cargo.lock; used by //gwz-core and
-#                     //gwz-core/crates/*. Cargo and Bazel read the same lock: lockstep.
-#   @crates           from_specs for gwz-cli's three direct crates.io deps, version-pinned by
-#                     hand to //:Cargo.lock; used by //gwz-cli. NOT resolved from the lock -- see
-#                     "Why the outer workspace cannot use from_cargo" below.
-# A BUILD.bazel takes third-party deps only from the hub of its own workspace and reaches
-# crates of the other workspace through their Bazel targets (gwz-cli -> //gwz-core:gwz_core),
-# never through the other hub. Neither hub writes a Cargo.lock back; cargo (`--locked`) owns
-# them. Regenerate MODULE.bazel.lock with:
+# GwzLocalCloneDesign.md §11 item 14), TWO crate_universe hubs, both from_specs:
+#   @crates           gwz-cli's direct crates.io deps, pinned by hand to //:Cargo.lock.
+#   @gwz_core_crates  the direct crates.io deps of gwz-core, gwz-core/crates/* and
+#                     gwz-crates/crates/*, pinned by hand to //gwz-core:Cargo.lock.
+# A BUILD.bazel takes third-party deps only from its own hub and reaches the other crates of
+# this workspace through their Bazel targets, never through a hub. Transitive deps are resolved
+# from the pins by cargo-bazel and recorded in MODULE.bazel.lock, not read from a Cargo.lock.
+# No hub writes a Cargo.lock back; cargo (`--locked`) owns them. Regenerate MODULE.bazel.lock:
 #     bazel mod deps --lockfile_mode=update
 #
-# Why the outer workspace cannot use from_cargo (rules_rust 0.70.0; unchanged through 0.74.0 and
-# main as of 2026-09-06, crate_universe/src/metadata/cargo_tree_resolver.rs, cli/splice.rs):
-#   1. Its root manifest is VIRTUAL ([workspace] only). cargo-bazel's feature resolver rebuilds
-#      the spliced tree in a temp dir and, for a virtual root, invents a root package by pushing
-#      "." into workspace.members. Cargo then treats `root/.` as a prefix of every path under the
-#      root, so `exclude = ["gwz-core"]` no longer applies, gwz-core -- a [package] AND a
-#      [workspace] root in one manifest since Option A -- is adopted as a member, and `cargo tree`
-#      fails: "multiple workspace roots found in the same workspace". (Reproduced by hand: the
-#      identical symlink layout passes with the exclude honoured and fails with "." present.)
-#   2. The one splicer path that yields a real root package instead (a crate.spec on the hub,
-#      inject_direct_packages) needs a Cargo.lock entry for that synthetic package. With
-#      skip_cargo_lockfile_overwrite the splice dir's Cargo.lock is a symlink to the real
-#      //:Cargo.lock, `cargo fetch` is skipped, and the resolver's `cargo metadata --locked`
-#      refuses ("cannot update the lock file ... because --locked was passed").
-#   3. Without skip_cargo_lockfile_overwrite, cargo-bazel writes the synthetic package back into
-#      the real //:Cargo.lock, which then breaks every `cargo ... --locked` in this workspace.
-# The three cannot all be avoided from Bazel-owned files, so gwz-cli's tiny third-party surface
-# is pinned by hand instead. The pins MUST track //:Cargo.lock, and a gate refuses when they do
-# not (a version, a feature set, default_features, the dependency set itself, an inexact or
-# unscoped spec, or gwz-cli/BUILD.bazel's @crates labels drifting from the specs):
+# Why neither can use from_cargo (rules_rust 0.70.0). cargo-bazel copies the workspace into a
+# temporary directory and runs cargo there.
+#   gwz-core: its manifests name ../gwz-crates/crates/*, a path that leads nowhere from there
+#      ("failed to read `<tmp>/gwz-crates/crates/gwz-git-url/Cargo.toml`"). It copies to two
+#      depths, so no link beside the copy helps either.
+#   //:Cargo.toml: it is VIRTUAL ([workspace] only). For such a root cargo-bazel pushes "." into
+#      workspace.members; cargo then no longer honours `exclude = ["gwz-core"]` and fails with
+#      "multiple workspace roots found in the same workspace". A hub crate.spec avoids that and
+#      then needs an entry in the real lock, which `--locked` refuses and which, without
+#      skip_cargo_lockfile_overwrite, is written back and breaks every `cargo ... --locked`.
+#
+# The pins MUST track the locks, and a gate refuses when they do not (a version, a feature set,
+# default_features, the dependency set itself, those for one system included, an inexact or
+# unscoped spec, or a BUILD.bazel's hub labels drifting from its Cargo.toml):
 #     python3 gwz-core/scripts/checks/check_bazel_pin_drift.py        # from this directory
-# It is a workspace-root gate (its inputs are this file, //:Cargo.lock and gwz-cli/Cargo.toml),
-# run in the landing gate set; gwz-core's CI runs only its unit tests. By hand:
-#     grep -A1 -E '^name = "(clap|console|serde_json)"$' Cargo.lock
+# It is a workspace-root gate, run in the landing gate set; gwz-core's CI runs only its unit
+# tests.
 module(name = "gwz", version = "0.1.0")
 
 bazel_dep(name = "rules_rust", version = "0.70.0")
+bazel_dep(name = "platforms", version = "1.0.0")
 
 # Hermetic Rust toolchain pinned to the host (rustc/cargo 1.95.0), edition 2024.
 rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
@@ -61,43 +48,8 @@ register_toolchains("@rust_toolchains//:all")
 
 crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
 
-# Hub @gwz_core_crates: gwz-core's workspace, resolved from //gwz-core:Cargo.lock. The
-# workspace root manifest is what cargo-bazel splices; the member manifests are listed too so
-# the extension watches them (a feature change on a dependency alters a manifest but not the
-# lock). Workspace members are NOT spliced into spokes -- crate_universe expects them to be
-# Bazel targets -- which is why every crates/<name> is a package with its own rust_library.
-# taut-shape reaches this hub the way gwz-core's own lock says: the crates.io release named
-# in gwz-core/Cargo.toml. This hub is crate.from_cargo over that lock, so it follows the
-# registry version automatically (the outer workspace's [patch.crates-io] to the sibling
-# checkout is not visible from inside gwz-core's workspace, for cargo or for Bazel).
-crate.from_cargo(
-    name = "gwz_core_crates",
-    cargo_lockfile = "//gwz-core:Cargo.lock",
-    manifests = [
-        "//gwz-core:Cargo.toml",
-        "//gwz-core/crates/copy-contract:Cargo.toml",
-        "//gwz-core/crates/family-model:Cargo.toml",
-        "//gwz-core/crates/family-store:Cargo.toml",
-        "//gwz-core/crates/family-store-contract:Cargo.toml",
-        "//gwz-core/crates/history-check:Cargo.toml",
-        "//gwz-core/crates/local-disposal:Cargo.toml",
-        "//gwz-core/crates/local-import:Cargo.toml",
-        "//gwz-core/crates/local-testrepo:Cargo.toml",
-        "//gwz-core/crates/refcopy:Cargo.toml",
-        "//gwz-core/crates/repo-contract:Cargo.toml",
-        "//gwz-core/crates/repo-factory:Cargo.toml",
-        "//gwz-core/crates/repo-inspect:Cargo.toml",
-        "//gwz-core/crates/work-detector:Cargo.toml",
-        "//gwz-core/crates/workspace-install:Cargo.toml",
-    ],
-    skip_cargo_lockfile_overwrite = True,
-)
-
-# Hub @crates: gwz-cli's direct crates.io deps, mirroring gwz-cli/Cargo.toml [dependencies]
-# (features included) and pinned to the versions //:Cargo.lock resolved them to. Transitive
-# deps are resolved by cargo-bazel from these pins and recorded in MODULE.bazel.lock; they are
-# not read from //:Cargo.lock (see the header). Every spec is scoped to this hub: an unscoped
-# crate.spec applies to all hubs and would inject itself into gwz-core's splice.
+# Hub @crates: gwz-cli/Cargo.toml's crates.io dependencies, at the versions of //:Cargo.lock.
+# Every spec is scoped to one hub: an unscoped crate.spec applies to all of them.
 crate.spec(
     package = "clap",
     version = "=4.6.10",
@@ -113,9 +65,164 @@ crate.spec(
     repositories = ["crates"],
 )
 crate.spec(
+    package = "ctrlc",
+    version = "=3.5.4",
+    repositories = ["crates"],
+)
+crate.spec(
+    package = "rustix",
+    version = "=1.1.7",
+    features = [
+        "process",
+    ],
+    repositories = ["crates"],
+)
+crate.spec(
     package = "serde_json",
     version = "=1.0.154",
     repositories = ["crates"],
 )
+crate.spec(
+    package = "signal-hook",
+    version = "=0.3.18",
+    default_features = False,
+    repositories = ["crates"],
+)
 crate.from_specs(name = "crates")
+
+# Hub @gwz_core_crates: the crates.io dependencies of gwz-core, gwz-core/crates/* and
+# gwz-crates/crates/*, at the versions of //gwz-core:Cargo.lock. Where several of them use one
+# crate, its features are those of all, as Cargo has it.
+crate.spec(
+    package = "cap-fs-ext",
+    version = "=4.0.3",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "cap-std",
+    version = "=4.0.3",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "cfg-if",
+    version = "=1.0.5",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "chrono",
+    version = "=0.4.45",
+    default_features = False,
+    features = [
+        "clock",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "getrandom",
+    version = "=0.3.4",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "git2",
+    version = "=0.21.0",
+    features = [
+        "https",
+        "ssh",
+        "unstable-sha256",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "libc",
+    version = "=0.2.192",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "libgit2-sys",
+    version = "=0.18.8+1.9.7",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "regex",
+    version = "=1.13.2",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "rustix",
+    version = "=1.1.7",
+    features = [
+        "event",
+        "fs",
+        "process",
+        "termios",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "serde",
+    version = "=1.0.230",
+    features = [
+        "derive",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "serde_yaml",
+    version = "=0.9.34+deprecated",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "sha1",
+    version = "=0.10.7",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "sha2",
+    version = "=0.10.9",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "taut-shape",
+    version = "=0.9.2",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "tempfile",
+    version = "=3.27.0",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "unicode-normalization",
+    version = "=0.1.26",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "url",
+    version = "=2.5.9",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "windows-sys",
+    version = "=0.61.2",
+    features = [
+        "Win32_Foundation",
+        "Win32_Security",
+        "Win32_Storage_FileSystem",
+        "Win32_System_Console",
+        "Win32_System_IO",
+        "Win32_System_Ioctl",
+        "Win32_System_JobObjects",
+        "Win32_System_Pipes",
+        "Win32_System_SystemServices",
+        "Win32_System_Threading",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "yaml-rust2",
+    version = "=0.11.1",
+    default_features = False,
+    repositories = ["gwz_core_crates"],
+)
+crate.from_specs(name = "gwz_core_crates")
 use_repo(crate, "crates", "gwz_core_crates")

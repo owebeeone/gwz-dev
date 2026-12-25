@@ -20,6 +20,7 @@ bazel-gwz-dev
 target
 gwz-core/target
 gwz-cli/target
+gwz-crates/target
 gwz-py/target
 taut-shape-rs/target
 # Python virtualenvs and scratch copies of this workspace (scratch/gwz-dev carries a stale
