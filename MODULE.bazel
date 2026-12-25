@@ -7,7 +7,8 @@
 # GwzLocalCloneDesign.md §11 item 14), TWO crate_universe hubs, both from_specs:
 #   @crates           gwz-cli's direct crates.io deps, pinned by hand to //:Cargo.lock.
 #   @gwz_core_crates  the direct crates.io deps of gwz-core, gwz-core/crates/*,
-#                     gwz-crates/crates/* and git2-rs, pinned by hand to //gwz-core:Cargo.lock.
+#                     gwz-crates/crates/* and git2-rs, pinned by hand to //gwz-core:Cargo.lock,
+#                     and to //:Cargo.lock what only the programs use (gwz-ssh).
 # A BUILD.bazel takes third-party deps only from its own hub and reaches the other crates of
 # this workspace through their Bazel targets, never through a hub. Transitive deps are resolved
 # from the pins by cargo-bazel and recorded in MODULE.bazel.lock, not read from a Cargo.lock.
@@ -91,8 +92,26 @@ crate.spec(
 crate.from_specs(name = "crates")
 
 # Hub @gwz_core_crates: the crates.io dependencies of gwz-core, gwz-core/crates/*,
-# gwz-crates/crates/* and the fork of git2 in git2-rs, at the versions of //gwz-core:Cargo.lock. Where several of them use one
-# crate, its features are those of all, as Cargo has it.
+# gwz-crates/crates/* and the fork of git2 in git2-rs, at the versions of //gwz-core:Cargo.lock,
+# or of //:Cargo.lock what that does not hold. Where several of them use one crate, its features
+# are those of all, as Cargo has it.
+crate.spec(
+    package = "aws-lc-rs",
+    version = "=1.20.0",
+    default_features = False,
+    features = [
+        "prebuilt-nasm",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "base64ct",
+    version = "=1.8.3",
+    features = [
+        "alloc",
+    ],
+    repositories = ["gwz_core_crates"],
+)
 crate.spec(
     package = "bitflags",
     version = "=2.13.2",
@@ -141,11 +160,6 @@ crate.spec(
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
-    package = "libssh2-sys",
-    version = "=0.3.4",
-    repositories = ["gwz_core_crates"],
-)
-crate.spec(
     package = "libz-sys",
     version = "=1.1.33",
     default_features = False,
@@ -170,6 +184,11 @@ crate.spec(
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
+    package = "pageant",
+    version = "=0.2.5",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
     package = "pkg-config",
     version = "=0.3.34",
     repositories = ["gwz_core_crates"],
@@ -177,6 +196,11 @@ crate.spec(
 crate.spec(
     package = "regex",
     version = "=1.13.2",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "russh",
+    version = "=0.67.1",
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
@@ -221,6 +245,20 @@ crate.spec(
 crate.spec(
     package = "tempfile",
     version = "=3.27.0",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "tokio",
+    version = "=1.55.0",
+    features = [
+        "io-util",
+        "macros",
+        "net",
+        "rt",
+        "rt-multi-thread",
+        "sync",
+        "time",
+    ],
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
