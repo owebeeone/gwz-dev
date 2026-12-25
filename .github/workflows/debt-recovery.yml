@@ -70,6 +70,11 @@ jobs:
           python -m pip install PyYAML
           bootstrap="$(python scripts/bootstrap-gwz.py "$RUNNER_TEMP/gwz-bootstrap")"
           python scripts/workspace-tuple.py --bootstrap "$bootstrap" --candidate-member "$CANDIDATE_MEMBER" --candidate-sha "$CANDIDATE_SHA" --output evidence/tuple.json
+      - name: The libgit2 that git2-rs builds
+        run: git -C git2-rs submodule update --init --depth 1
+      - name: Pins of gwz-crates and git2-rs against the lock
+        # Each repository's own CI builds with what it pins; this job, with what the lock names.
+        run: python gwz-core/scripts/neighbours.py check gwz-core gwz-cli gwz-py gwz-git
       - name: Locked Cargo metadata
         run: cargo metadata --locked --format-version 1 > evidence/cargo-metadata.json
       - name: Complete compatibility, document and pin gates
