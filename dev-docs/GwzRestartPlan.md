@@ -4,7 +4,7 @@ Date: 2026-12-24. Status: **decision page 1 answered by the operator on 2026-12-
 stand. The operator approved the cut-over and its push the same day ("You can push"); `main` is now 1.0.21 and the
 previous main is `main-old` in gwz-core, gwz-cli and gwz-py.** Asked for by the operator on 2026-12-24.
 **State 2026-12-25:** phase 1 is on `main` with green CI; the operator said not to release 1.0.22 yet. Probes P1, P4 and P5
-are finished and **D14 and D15 are answered (§7.2): `russh`, and the libgit2 fork stays.** Next is phase 3. P2 and P3 (HTTPS)
+are finished and **D14 to D16 are answered (§7.2): `russh`, the libgit2 fork stays, and Ctrl-C ends a running commit at once.** Next is phase 3. P2 and P3 (HTTPS)
 have not started.
 
 - **Deliverable:** this plan. **May be changed when approved:** gwz-core, gwz-cli, gwz-py, one new repository, the
@@ -224,7 +224,7 @@ member (`dev-docs/restart-2026-12-24/`).
 | L41 | A new process group lets gwz kill a helper, and also stops Ctrl-C and the terminal reaching it. Decide both together, per kind of child | F | P5 |
 | L41a | A helper that **succeeds** leaves what it started alone: a credential cache, a browser opened for sign-in. Kill the tree only on timeout, cancel or failure | F | Helper that starts a long-lived child |
 | L41b | If gwz itself is killed, its children must not live on. Windows jobs do this; Unix needs something extra (a small watcher was chosen, never built). Never signal a process number that may have been reused | B | Kill gwz during a helper and a git child |
-| L42 | On cancel: helpers and network stop at once; a running `git commit`, hook or signer finishes; pagers and `forall` commands are never killed; lock files are reported, not removed; exit code 130. A second Ctrl-C kills children and network at once, while local writes run to the next safe point | B | Ctrl-C at each kind |
+| L42 | On cancel: helpers, network, and a running `git commit`, hook or signer stop at once (D16); repositories already committed stay committed and are listed; pagers and `forall` commands are never killed; lock files are reported, not removed; exit code 130. A second Ctrl-C kills children and network at once, while local writes run to the next safe point | B | Ctrl-C at each kind |
 | L43 | Kill only processes gwz started. A test tool once killed the login service of the test machine | F | Review of the crate |
 
 ### 4.6 Core, wire, Python and Git library
@@ -376,13 +376,13 @@ The conflict is with L42, "a running `git commit`, hook or signer finishes" on t
 - **Danger:** with a new process group on Windows, Ctrl-C cut a pre-commit hook short and Git **still made the commit**, 4
   times in 4. That way must not be used, whatever is decided.
 
-### 7.2 Decision page 2, SSH part
+### 7.2 Decision page 2, SSH part: answered 2026-12-25
 
 | | Question | Options | Recommendation and effect |
 |---|---|---|---|
 | D14 | SSH library | (a) `russh`; (b) libssh2 with OpenSSL, everyone who builds on Windows installs Perl, and gwz writes its own agent handling | **Answered 2026-12-25: (a), `russh`.** Closes L18, L19 and L23 |
 | D15 | libgit2 | (a) published packages; (b) keep the fork | **Answered 2026-12-25: (b), keep the fork** unless there is a very good reason not to. Recommended was (a), and the evidence does not support it: the fork is about 95 lines of binding and one line of C, clone works through the normal call, and gwz should not need the 120 `unsafe` lines or the reliance on a `git2` internal (read from the diffs, not built). A later `git2` or libgit2 change is fixed in the fork |
-| D16 | The first Ctrl-C while `gwz commit` runs Git, a hook or a signer | (a) it ends that commit at once, as plain Git does; (b) it lets the running commit finish and then stops, which cannot be kept on Windows when signing asks for a passphrase, nor for some Linux hooks | Not answered. **Default until the operator says otherwise: as in 1.0.21**, where gwz has no handler of its own and Ctrl-C reaches Git directly, which is (a). The part of L42 about commits, hooks and signers waits |
+| D16 | The first Ctrl-C while `gwz commit` runs Git, a hook or a signer | (a) it ends that commit at once, as plain Git does; (b) it lets the running commit finish and then stops, which cannot be kept on Windows when signing asks for a passphrase, nor for some Linux hooks | **Answered 2026-12-25: (a), it ends at once.** L42 is changed to match. gwz 1.0.21 already behaves this way in a terminal, because it has no handler and Ctrl-C reaches Git directly |
 
 What D15 needs: the fork's two packages have only name placeholders on crates.io, so they must be published before the first
 release that uses them (step 4.9), or `cargo install gwz` cannot build.
