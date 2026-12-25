@@ -441,21 +441,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "git2"
-version = "0.21.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddddbf932745a6be37109b6112d3ee09696106f848449069d3a57bba937ab82e"
-dependencies = [
- "bitflags",
- "libc",
- "libgit2-sys",
- "log",
- "openssl-probe",
- "openssl-sys",
- "url",
-]
-
-[[package]]
 name = "gwz"
 version = "0.2.0-dev"
 dependencies = [
@@ -463,10 +448,11 @@ dependencies = [
  "clap",
  "console",
  "ctrlc",
- "git2",
  "gwz-connect",
+ "gwz-connect-testkit",
  "gwz-core",
  "gwz-git-url",
+ "gwz-git2",
  "gwz-process",
  "libc",
  "rustix",
@@ -479,6 +465,17 @@ dependencies = [
 [[package]]
 name = "gwz-connect"
 version = "0.1.0"
+dependencies = [
+ "gwz-git-url",
+]
+
+[[package]]
+name = "gwz-connect-testkit"
+version = "0.1.0"
+dependencies = [
+ "gwz-connect",
+ "gwz-git-url",
+]
 
 [[package]]
 name = "gwz-copy-contract"
@@ -493,7 +490,6 @@ dependencies = [
  "cfg-if",
  "chrono",
  "getrandom 0.3.4",
- "git2",
  "gwz-connect",
  "gwz-copy-contract",
  "gwz-credentials",
@@ -501,7 +497,9 @@ dependencies = [
  "gwz-family-store",
  "gwz-family-store-contract",
  "gwz-git-url",
+ "gwz-git2",
  "gwz-history-check",
+ "gwz-libgit2-sys",
  "gwz-local-disposal",
  "gwz-local-import",
  "gwz-process",
@@ -512,7 +510,6 @@ dependencies = [
  "gwz-work-detector",
  "gwz-workspace-install",
  "libc",
- "libgit2-sys",
  "regex",
  "rustix",
  "serde",
@@ -562,10 +559,35 @@ name = "gwz-git-url"
 version = "0.1.0"
 
 [[package]]
+name = "gwz-git2"
+version = "0.21.0"
+dependencies = [
+ "bitflags",
+ "gwz-libgit2-sys",
+ "libc",
+ "log",
+ "openssl-probe",
+ "openssl-sys",
+ "url",
+]
+
+[[package]]
 name = "gwz-history-check"
 version = "0.0.12"
 dependencies = [
  "gwz-repo-contract",
+]
+
+[[package]]
+name = "gwz-libgit2-sys"
+version = "0.18.8+1.9.7"
+dependencies = [
+ "cc",
+ "libc",
+ "libssh2-sys",
+ "libz-sys",
+ "openssl-sys",
+ "pkg-config",
 ]
 
 [[package]]
@@ -623,8 +645,8 @@ dependencies = [
 name = "gwz-repo-inspect"
 version = "0.0.12"
 dependencies = [
- "git2",
  "gwz-git-url",
+ "gwz-git2",
  "gwz-repo-contract",
 ]
 
@@ -879,20 +901,6 @@ name = "libc"
 version = "0.2.192"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
-
-[[package]]
-name = "libgit2-sys"
-version = "0.18.8+1.9.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f7c568b25d7489bc3fb2988ed69ab111d2944d2f5fec3d5c987fe545ea97b50"
-dependencies = [
- "cc",
- "libc",
- "libssh2-sys",
- "libz-sys",
- "openssl-sys",
- "pkg-config",
-]
 
 [[package]]
 name = "libssh2-sys"
