@@ -165,8 +165,16 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   Windows, which checks certificates itself, takes it.
 - **Open from 5.3:** macOS refuses a named self-signed certificate that has no purpose, as `openssl req -x509` makes it, and Git takes it: look again at the
   attended run. `gwz-http` and `gwz-ssh` each race a host's addresses, because no shared crate may hold a runtime.
+- **5.4 as built (2026-12-27): `gwz-http` +377 lines** (planned 300), now 1,649; `gwz-winauth` 41; gwz-core +130. The core chooses the proxy of Git's
+  configuration, because libgit2 does not tell its own choice and does not match hosts as Git does; `gwz-http` knows the proxies of the environment and of the
+  Windows machine. All 56 cases of the experiment are tests. A clone reads the settings once its repository exists, so one behind
+  `includeIf "gitdir:..."` counts. The development program cloned and fetched through proxies on all three systems, with a sign-in, by configuration and by
+  environment. Said in the documentation: no credential helper is asked for a proxy's password; `http.proxySSLCAInfo` is not read, and set for an `https://` proxy it is a failure.
+- **Open from 5.4:** the real Windows machine proxy, at the attended run. `gwz-pool` marks a server as down by host and port, so for about 5 s a dead proxy
+  of one repository also stops another repository that reaches the same server through another proxy. Behind a proxy that forwards plain `http://`, a server
+  that cannot be reached is told as refused (502).
 - **Size, estimated again after 5.3: `gwz-http` 2,200 to 2,700 of its limit of 2,500.** Measured after each step; raising the limit is the operator's decision.
-- **A release from `main` before 5.8** would also have to publish `gwz-http`, which the development program uses. A fix release starts from the last tag instead.
+- **A release from `main` before 5.8** would also have to publish `gwz-http` and `gwz-winauth`, which the development program uses. A fix release starts from the last tag instead.
 - **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
   the seam and most of the proxy work. With the overrun of phase 3 (one and a half times) it would be about 5,000, and
   `gwz-http` would pass its limit. So **5.3 is the point to look again**: if it passes 800 lines, you get a new estimate
