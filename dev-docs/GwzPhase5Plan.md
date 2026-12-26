@@ -4,7 +4,7 @@ Date: 2026-12-26. Status: **H1 to H3 answered by the operator on 2026-12-26 ("Ye
 section 7 are the ruling. Step 5.0 starts when 1.1.0 is released.** Asked for by the operator on 2026-12-26. It details phase 5 of `GwzRestartPlan.md` ("the restart plan"); rows named L… and D… are there.
 
 - **Deliverable of the phase:** one normal release, proposed as 1.2.0, in which HTTPS uses gwz's own connections.
-- **May be changed when approved:** gwz-crates (new crates `gwz-http` and, by H1, `gwz-winauth`; small additions to
+- **May be changed when approved:** gwz-crates (new crates `gwz-http`, `gwz-proxy` and, by H1, `gwz-winauth`; small additions to
   `gwz-connect`, its test kit, `gwz-credentials` and `gwz-git-url`), gwz-core, gwz-cli, gwz-py, the git2-rs fork (its build), documentation, root locks.
 - **Reference only:** `main-old`, gwz-transport, gwz-sspi, gwz-credential.
 - Sizes are production lines. A step stops at three times its limit, a crate at its limit.
@@ -182,8 +182,19 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
 - **Open from 5.5:** a push to a server that makes no report arrives and is told as failed, as with libgit2's own route today. On Windows an early
   refusal is a lost connection if the server closes at once with the rest unread. On macOS `gwz-process` takes a second to end a cancelled helper; gwz does not wait
   for it. Git lets a helper's user name win over that of the address, gwz does not, as today. `sign_in_host.rs` in gwz-cli expects a text of libgit2: change it in 5.7.
-- **Size, estimated again after 5.3: `gwz-http` 2,200 to 2,700 of its limit of 2,500.** Measured after each step; raising the limit is the operator's decision.
-- **A release from `main` before 5.8** would also have to publish `gwz-http` and `gwz-winauth`, which the development program uses. A fix release starts from the last tag instead.
+- **5.6 as built (2026-12-27): 489 lines** (planned 500): `gwz-winauth` +197, now 238 of 300; `gwz-http` +292. First the choice of a proxy moved into a crate of
+  its own, `gwz-proxy` (225 lines, limit 300). `gwz-http` has 2,580 lines and its limit is **3,000**; both by the operator's word of 2026-12-27.
+  A connection is signed in with the list, or before a transfer with a request of nothing, so a push is still sent once. It then serves every repository of the
+  server, but only calls that sign in with the session. If the server refuses the session, nothing else is tried (L29). The sign-in is tied to the server's certificate, also to one
+  signed with RSA-PSS. On the Windows machine the development program cloned, fetched, pulled and pushed 5 MiB with NTLM and Negotiate, was refused by a server that saw another
+  certificate, and lost a connection in the middle of a push without sending it again.
+- **For the release notes, from 5.6:** any server that asks for it is offered the Windows session (L30). Tested is NTLM, also where Negotiate was asked for; Kerberos, a
+  domain and a server of Microsoft's are not (L31a). A user name and password in the address are used for Basic only: a server that takes only NTLM or Negotiate
+  refuses them, and the message says to take the password out. Whether that worked before was not tried; look at it in 5.7.
+- **Open from 5.6:** a step that hangs inside Windows keeps its thread until Windows lets go; the caller does not wait, and there is no limit on such threads. A program that
+  acts for another user (impersonation) signs in as the user of its process (read, not run).
+- **Size:** `gwz-http` 2,580 of 3,000 after its last planned step. Measured after each step; raising the limit is the operator's decision.
+- **A release from `main` before 5.8** would also have to publish `gwz-http`, `gwz-proxy` and `gwz-winauth`, which the development program uses. A fix release starts from the last tag instead.
 - **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
   the seam and most of the proxy work. With the overrun of phase 3 (one and a half times) it would be about 5,000, and
   `gwz-http` would pass its limit. So **5.3 is the point to look again**: if it passes 800 lines, you get a new estimate
