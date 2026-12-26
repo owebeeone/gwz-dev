@@ -15,7 +15,7 @@ members:
     path: gwz-cli
     source_id: src_gwz_cli
     source_kind: git
-    commit: 5f943db9fa32637aca141db861bb1360979ec556
+    commit: bbe81c498eaafbea02ebfa3edcce1a9cc954dc26
     branch: main
     detached: false
     dirty: false
