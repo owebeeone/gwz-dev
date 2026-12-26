@@ -34,6 +34,7 @@ section 7 are the ruling. Step 5.0 starts when 1.1.0 is released.** Asked for by
 | `GIT_SSL_CAINFO` does nothing. `SSL_CERT_FILE` works on Linux only | Both work on all three. On Windows they add to the system's certificates (L35a) |
 | In gwz-py a stalled HTTPS call cannot be cancelled | It can |
 | HTTPS on macOS and Linux keeps to `--ssh-timeout`, on Windows only while connecting | On all three. `--ssh-timeout 0` turns off only the limit on silence; connecting and signing in then still end after 60 s (L16a). The help says so |
+| Servers with outdated encryption (TLS 1.0, for example) are still accepted | They are refused, and the message says why (H4) |
 | `git://` works; `http://` works silently | `git://` is refused; `http://` works with a warning (D13) |
 
 **Unchanged, and to be said in the release notes:** the other `http.*` settings of Git stay ignored as today, among them
@@ -89,7 +90,7 @@ Throw-away programs, never merged. The rules below are fixed before the first ru
 | A fails | Then |
 |---|---|
 | Row 1, 2 or 3 on Windows | Try C on Windows, on all rows |
-| Row 6, or a server with old TLS settings | The system's TLS library in place of `rustls` on that system, and the row again |
+| Row 6 | The system's TLS library in place of `rustls` on that system, and the row again. A server that offers only old encryption is not a failure (section 7, H4) |
 | Row 4, 5, 7, 8 or 10 | One attempt to repair the program, then a report |
 | Row 9 | A report with the figures; you decide |
 
@@ -156,6 +157,11 @@ H3 is a permission. The library itself is not asked: the rule in section 4 settl
 | H2 | Drop probe P3, the slow domain controller? This takes back D12, which stood as a default | (a) Drop it. Sign-in runs on a thread of its own; Ctrl-C and time limits return at once and leave the thread to end by itself, at most a fixed number of them; (b) build a throw-away domain first and maybe a separate process | **(a)**: no case of blocking was ever seen, and the separate process was the largest part of old main's Windows code. The cost: a Python program that runs for long could keep a stuck thread for a while, a small exception to R5 |
 | H3 | Two things on the Windows test machine only you can allow: a test certificate added to your user's trust store (it needs your remote desktop session), and the machine proxy changed for a few minutes by an administrator, with an automatic reset | (a) Both, in one session with you; (b) only the certificate; the machine proxy is tested with a stand-in; (c) neither | **(a)**. With (b) or (c) the release notes name what was not tested on real Windows settings |
 
+**H4, ruled by the operator on 2026-12-26, while step 5.0 ran:** servers that offer only old encryption are not supported, and that is
+wanted; old encryption should be retired. Applied here as follows: `gwz-http` accepts TLS 1.3, and TLS 1.2 with modern ciphers. It refuses TLS 1.0 and 1.1, and TLS 1.2 where the server
+offers only CBC ciphers or only RSA key exchange (the experiment saw all but TLS 1.1 refused). There is no setting to turn them back on.
+The release notes say it, and the failure says that the server's encryption is too old.
+
 Settled already and not asked again: the order of the phases (D2), no way back to the old route (D4), `http://` and `git://`
 (D13).
 
@@ -164,7 +170,7 @@ Settled already and not asked again: the order of the phases (D2), no way back t
 | Risk | What limits it |
 |---|---|
 | `gwz-http` outgrows its limit | Second look after 5.3; the stop rule; PAC, Kerberos and the other `http.*` settings are out |
-| Old company servers that `rustls` does not accept | Named in row 6's rule; the kind of failure says "server identity" or "TLS", not "unreachable" |
+| Old company servers that `rustls` does not accept | Accepted (H4). The failure says that the server's encryption is too old, not "unreachable"; the release notes name it |
 | More things trusted than before (it happened once through a helper library) | Row 6 tests a narrowed set on Linux, not only an added one |
 | Windows found late | Every step runs on Windows before it lands; the Windows rows come in 5.0, not at the end |
 | Proxies now honoured on macOS and Linux break a setup that worked because they were ignored | First item under "What may need a change" in the release notes; the failure names the setting |
