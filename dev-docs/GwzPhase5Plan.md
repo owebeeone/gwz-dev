@@ -1,7 +1,7 @@
 # GWZ phase 5: HTTPS through gwz's own connector
 
-Date: 2026-12-26. Status: **draft plan for the operator. Nothing in it is approved or started.** Asked for by the
-operator on 2026-12-26. It details phase 5 of `GwzRestartPlan.md` ("the restart plan"); rows named L… and D… are there.
+Date: 2026-12-26. Status: **H1 to H3 answered by the operator on 2026-12-26 ("Yes to all 3"): the recommendations in
+section 7 are the ruling. Step 5.0 starts when 1.1.0 is released.** Asked for by the operator on 2026-12-26. It details phase 5 of `GwzRestartPlan.md` ("the restart plan"); rows named L… and D… are there.
 
 - **Deliverable of the phase:** one normal release, proposed as 1.2.0, in which HTTPS uses gwz's own connections.
 - **May be changed when approved:** gwz-crates (new crates `gwz-http` and, by H1, `gwz-winauth`; small additions to
@@ -21,7 +21,7 @@ operator on 2026-12-26. It details phase 5 of `GwzRestartPlan.md` ("the restart 
 4. **The firm reasons for the phase are others:** HTTPS on Windows can hang for ever today; Ctrl-C ends the program instead of
    the call; proxies are ignored on macOS and Linux; and a core without credentials (phase 6) is not possible while
    libgit2 signs in.
-5. **Three questions** need an answer before step 5.0 can finish (section 7).
+5. **Three questions** were asked and answered on 2026-12-26 (section 7).
 
 ## 2. What a user would notice
 
@@ -145,7 +145,7 @@ Through commands of the released build, on three systems:
 The two reviewers the rules allow for releases and secrets are used once, on the whole phase before 5.8. At the first step that handles passwords, 5.5, one
 of them looks at that step alone.
 
-## 7. Questions for the operator
+## 7. Questions for the operator: all answered as recommended, 2026-12-26
 
 The restart plan expected questions on the HTTPS library and on Windows sign-in to come with P2 and P3. H1 and H2 are those.
 H3 is a permission. The library itself is not asked: the rule in section 4 settles it, unless a row says "report".
