@@ -6,7 +6,7 @@ members:
     path: git2-rs
     source_id: src_git2_rs
     source_kind: git
-    commit: d13951f7e0bfb6e0efcee1207ac5b140adefa455
+    commit: 1020ad16ef7784170a07e74ab3fddfad7cd7fddc
     branch: codex/per-remote-transport
     detached: false
     dirty: false
@@ -15,7 +15,7 @@ members:
     path: gwz-cli
     source_id: src_gwz_cli
     source_kind: git
-    commit: 9e7d621eef5f8902ec949b94d75a5fe9e4c470a2
+    commit: c1d48db9e8294529959c150df7cb585be4d74ee8
     branch: main
     detached: false
     dirty: false
@@ -24,7 +24,7 @@ members:
     path: gwz-core
     source_id: src_gwz_core
     source_kind: git
-    commit: 97ddc4604d9470e1f5d85af3b80339b053dbd1d3
+    commit: dbfd426dedfc7233a7e17adc6bb8edfb0baa70c9
     branch: main
     detached: false
     dirty: false
@@ -42,7 +42,7 @@ members:
     path: gwz-crates
     source_id: src_gwz_crates
     source_kind: git
-    commit: a238e3ba4eb1a8d78b087d39ddc9b5622b2523f1
+    commit: c4478521efc32906c76108a6073a478e7b47906b
     branch: main
     detached: false
     dirty: false
@@ -60,7 +60,7 @@ members:
     path: gwz-git
     source_id: src_gwz_git
     source_kind: git
-    commit: 9bc4ea9ee5d575fbe248ccf53ec164767a786d71
+    commit: 146a3a6b7991473395a3474c6f0a0e22d1a4bc71
     branch: main
     detached: false
     dirty: false
@@ -78,7 +78,7 @@ members:
     path: gwz-py
     source_id: src_gwz_py
     source_kind: git
-    commit: fb51339230925be2b0c98bfb9345f4b5e2a38ba1
+    commit: 248215e8a331971a1b2b1d8b713d20d26bcb9926
     branch: main
     detached: false
     dirty: false
