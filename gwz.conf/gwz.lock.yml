@@ -15,7 +15,7 @@ members:
     path: gwz-cli
     source_id: src_gwz_cli
     source_kind: git
-    commit: f0681b521670148a1ea27e15f025ff1078151bd5
+    commit: 7acaca67a5e4410539a536c16b7e59a9fd5247a1
     branch: main
     detached: false
     dirty: false
@@ -78,7 +78,7 @@ members:
     path: gwz-py
     source_id: src_gwz_py
     source_kind: git
-    commit: 79706e55d16540c9d8c623fd81ba2a777248f12e
+    commit: eba7aec34209fbfd0d2c29dab67861932b975d33
     branch: main
     detached: false
     dirty: false
