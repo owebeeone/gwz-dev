@@ -1,0 +1,183 @@
+# GWZ phase 5: HTTPS through gwz's own connector
+
+Date: 2026-12-26. Status: **draft plan for the operator. Nothing in it is approved or started.** Asked for by the
+operator on 2026-12-26. It details phase 5 of `GwzRestartPlan.md` ("the restart plan"); rows named L… and D… are there.
+
+- **Deliverable of the phase:** one normal release, proposed as 1.2.0, in which HTTPS uses gwz's own connections.
+- **May be changed when approved:** gwz-crates (new crates `gwz-http` and, by H1, `gwz-winauth`; small additions to
+  `gwz-connect`, its test kit, `gwz-credentials` and `gwz-git-url`), gwz-core, gwz-cli, gwz-py, the git2-rs fork (its build), documentation, root locks.
+- **Reference only:** `main-old`, gwz-transport, gwz-sspi, gwz-credential.
+- Sizes are production lines. A step stops at three times its limit, a crate at its limit.
+
+## 1. In short
+
+1. **An experiment comes first (step 5.0).** The restart plan's probe P2 was never run, so its sizes for phase 5 are guesses.
+2. **libcurl is out before the experiment starts.** curl 8.24.0 (9 December 2026) removed NTLM. gwz must keep Windows
+   sign-in as it is today (R4), and staying on 8.22 would mean carrying code nobody maintains. Two candidates are left,
+   and they differ only on Windows (section 4).
+3. **The speed gain is not known and may be small.** Old main fetched 32 small public repositories over HTTPS in 0.45 s,
+   against 0.48 s for gwz 1.0.17. SSH gained so much because each SSH sign-in is slow. Step 5.0 measures `pull`, `push`
+   and `clone` too, before anything is built.
+4. **The firm reasons for the phase are others:** HTTPS on Windows can hang for ever today; Ctrl-C ends the program instead of
+   the call; proxies are ignored on macOS and Linux; and a core without credentials (phase 6) is not possible while
+   libgit2 signs in.
+5. **Three questions** need an answer before step 5.0 can finish (section 7).
+
+## 2. What a user would notice
+
+| Today (1.1.0) | After phase 5 |
+|---|---|
+| A silent HTTPS server on Windows can hold a command for ever | It ends after the time limit, or at once on Ctrl-C |
+| Every contact with a server makes a new connection, and may ask the credential helper again | Connections are shared within a command, up to `--max-per-host`. A helper is asked once per command for the same address and purpose |
+| `http.proxy`, `https_proxy` and `no_proxy` do nothing. Windows uses its machine proxy | They work, by Git's rules, on all three systems. The Windows machine proxy stays the default there |
+| Redirects behave differently on Windows | The same on all three |
+| `GIT_SSL_CAINFO` does nothing. `SSL_CERT_FILE` works on Linux only | Both work on all three. On Windows they add to the system's certificates (L35a) |
+| In gwz-py a stalled HTTPS call cannot be cancelled | It can |
+| HTTPS on macOS and Linux keeps to `--ssh-timeout`, on Windows only while connecting | On all three. `--ssh-timeout 0` turns off only the limit on silence; connecting and signing in then still end after 60 s (L16a). The help says so |
+| `git://` works; `http://` works silently | `git://` is refused; `http://` works with a warning (D13) |
+
+**Unchanged, and to be said in the release notes:** the other `http.*` settings of Git stay ignored as today, among them
+`http.sslVerify`, `http.sslCAInfo`, `http.extraHeader`, `http.cookieFile`, client certificates and `.netrc`. No sharing between separate
+commands. No proxy scripts (PAC). No Kerberos on macOS and Linux. Supporting any of these is a separate request.
+
+## 3. What exists already
+
+| Need | Where it is | What is missing |
+|---|---|---|
+| libgit2 over a connector that works in separate requests | `Shape::Requests` in the seam, handled by the core and tested with a fake | Redirects and sign-in: libgit2 did them for its own route, so `gwz-http` does them for this one |
+| A user name and password written in an HTTPS address | Works today through libgit2 | `gwz-git-url` keeps them back; the connector must get them, still never in a message |
+| Sharing and limits | `gwz-pool` | A key for HTTPS (L9) |
+| Credential helpers with time limit and cancel | `gwz-credentials::fill` | Remembering an answer for one command |
+| Async runtime and crypto library | Come with `gwz-ssh` (`tokio`, `aws-lc-rs`) | |
+| Rules for safe hosts and redirects from 1.0.23 | `gwz-core/src/git/gitbackend/transport_support/server.rs` | Move to `gwz-http`, with their tests. The Windows zone check goes: after a redirect to another host gwz signs in nowhere |
+| Tests with small HTTP servers | `gwz-cli/tests/network_failures*`, `sign_in_host.rs`, `interrupt/` | A TLS server and a proxy; the Windows rows are switched off today |
+| Servers that ask for NTLM and Negotiate, with channel binding | Private evidence member | They need a Windows host. Reuse the servers, not the scripts around them |
+
+About 700 lines of gwz-core exist only for libgit2's HTTPS (estimated from reading). They go in step 5.7.
+
+**What old main teaches.** Its HTTPS stack had about 15,000 production lines, and gwz-sspi about 7,000 more. Four things
+caused most of that, and this plan has none of them: two implementations side by side, Windows sign-in in a separate
+process, connection rules shared with a second framework, and work spread over a network protocol. The Windows sign-in
+went into its own process because a call *might* block; **nobody ever saw one block**.
+
+## 4. Step 5.0: the experiment
+
+Throw-away programs, never merged. The rules below are fixed before the first run.
+
+| | A: one stack | C: WinHTTP on Windows |
+|---|---|---|
+| macOS, Linux | `hyper` (HTTP/1.1 only) with `rustls` | The same as A |
+| Windows | The same, with Windows sign-in through the system's SSPI calls | Windows' own library, which libgit2 uses today |
+| For it | One implementation; gwz alone decides about connections, repeats and redirects | Sign-in, channel binding and machine proxy are Windows' own |
+| Against it | gwz must drive the sign-in itself | A second implementation; WinHTTP keeps its own connections, and extra certificates need a check of our own |
+
+| Row | Systems | Passes if |
+|---|---|---|
+| 1 NTLM push | Windows | List and transfer use one connection; the push body is sent once (L28) |
+| 2 Negotiate with enforced channel binding | Windows | Accepted; a wrong binding is refused (L31) |
+| 3 Proxy | All | The Windows machine proxy is used with nothing set; plain and tunnelled; `no_proxy`; a setting that is not understood is named, never skipped (L34) |
+| 4 Silent server, at each stage | All | Cancel returns within 0.2 s; the time limit works |
+| 5 Password from a helper | All | Asked once, only after a refusal, only for that host |
+| 6 Certificates | All | A private CA **in the system's own store** (Windows store, macOS keychain, Linux default places) is accepted; one from a file is accepted when configured; otherwise refused. On Linux, with a narrowed `SSL_CERT_DIR`, nothing else is trusted; the variables that `git2` sets by itself at start do not count as the user's (L35) |
+| 7 Sharing | All | 32 repositories with limits of 8 and 32; never over the limit; nothing sent twice |
+| 8 Large push | All | A body of unknown length is streamed, not held in memory |
+| 9 Speed | All | The same `fetch` in one small program, once over libgit2's own route and once over the candidate; local TLS server with a fixed delay of 80 ms; 1, 16 and 32 repositories; median of 15 alternating runs. At most 5% or 20 ms slower, whichever is more |
+| 10 Build | All | `cargo install` works on a clean Windows with no extra tool or setting |
+
+**Rule for the choice.** A, if it passes every row.
+
+| A fails | Then |
+|---|---|
+| Row 1, 2 or 3 on Windows | Try C on Windows, on all rows |
+| Row 6, or a server with old TLS settings | The system's TLS library in place of `rustls` on that system, and the row again |
+| Row 4, 5, 7, 8 or 10 | One attempt to repair the program, then a report |
+| Row 9 | A report with the figures; you decide |
+
+If C is tried and fails as well, work stops with a report. C is not built if A passes.
+
+**Baseline.** The same step times the released 1.1.0 over HTTPS, so 1.1.0 must be out first: `fetch`, `pull`, `push --dry-run` and `clone`, 1, 16 and 32 repositories,
+with and without a helper. You see the possible gain next to the result of the experiment, before step 5.1.
+
+**What the lab cannot show:** a real company domain, Kerberos, and NTLM between two machines. This goes in the release notes, as before
+(L31a).
+
+## 5. Steps
+
+| Step | Goal | Limit | |
+|---|---|---:|---|
+| 5.0 | The experiment and the baseline. A one-page result | none kept | first |
+| 5.1 | The seam: the caller's settings for proxy, redirects and certificates in `Choice`; in `Report`, whether a proxy or redirect was used and the warning for `http://`; failure kinds for a refused proxy sign-in and a setting that cannot be used; `gwz-git-url` hands over the user and password of an address. The test kit's contract covers them | 300 | A |
+| 5.2 | `gwz-credentials` remembers a helper's answer for one command, by origin, path and fetch or push; never offers a refused one again; wipes it at the end (L36, L39) | 200 | A |
+| 5.3 | `gwz-http`: connect, TLS, certificates loaded once, time limits, cancel, sharing through `gwz-pool`. **One command first:** `gwz fetch` of a public repository, built from `main`, on three systems | 2 × 400 | after 5.1 |
+| 5.4 | Proxies: settings by Git's rules, a repository's own proxy, tunnels, Basic sign-in to a proxy, the Windows machine proxy | 300 | after 5.3 |
+| 5.5 | Password sign-in, list then transfers with several rounds, streaming, redirects with the host rules of 1.0.23 | 2 × 400 | after 5.2, 5.3 |
+| 5.6 | Windows sign-in, which belongs to one connection: `gwz-winauth` with only the system calls (300), its use in `gwz-http` (200) | 500 | after 5.5 |
+| 5.7 | CLI and gwz-py use it. libgit2's own HTTP and `git://` clients leave the build of the fork, and the old route leaves gwz-core. A check in CI that the core's dependencies hold no credential code (L44). Tests that use `git://` as a slow server move to `http://` | 400 | after 5.4, 5.6 |
+| 5.8 | Publish the new and changed crates and the changed fork, with licence texts. A crate's first publication needs the crates.io key; after that it publishes itself, as in phase 4 | | after 5.7 |
+| 5.9 | Measure, document, review, release | | last |
+
+- **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
+  the seam and most of the proxy work. With the overrun of phase 3 (one and a half times) it would be about 5,000, and
+  `gwz-http` would pass its limit. So **5.3 is the point to look again**: if it passes 800 lines, you get a new estimate
+  before 5.4 starts.
+- **At the same time:** 5.1 with 5.2; 5.4 with 5.5. Phase 8 (commits and tags without the `git` program) touches other files and
+  can run beside all of it. So can phase 7, until 5.7. Never more
+  than three lanes in all.
+- **Until 5.7 the released `gwz` does not use `gwz-http`.** A small development program does, as in phase 4, so `main` can be
+  released at any time and there is no build switch.
+- **Turning libgit2's `https` feature off is not enough.** It would leave a plain HTTP client in the build, and on
+  all three systems swap the SHA-256 code for one the fork marks as not safe across threads. Step 5.7 changes the fork's build
+  instead and tests that a core without a connector refuses `https://`, `http://` and `git://` (L7).
+- **The wire format does not change.** Windows sign-in is reported as "unknown", as today.
+
+## 6. When the phase is done
+
+Through commands of the released build, on three systems:
+
+1. The rows of section 4 pass, and L7, L27 to L35a, L36, L39 and L44 each name a passing test.
+2. HTTPS commands never exceed `--max-per-host`, and at 1, 16 and 32 repositories none is slower than
+   1.1.0, measured as in row 9. On a Raspberry Pi a miss of 0.1 s or less goes in the release notes. Any other miss stops
+   the release.
+3. Ctrl-C returns at once from a silent server and leaves nothing behind. In gwz-py it cancels the call, not the program.
+4. The tests that exist for HTTPS pass on the new route. Where a test must change, the change is in the review.
+5. No libgit2 network client is in the released programs.
+
+The two reviewers the rules allow for releases and secrets are used once, on the whole phase before 5.8. At the first step that handles passwords, 5.5, one
+of them looks at that step alone.
+
+## 7. Questions for the operator
+
+The restart plan expected questions on the HTTPS library and on Windows sign-in to come with P2 and P3. H1 and H2 are those.
+H3 is a permission. The library itself is not asked: the rule in section 4 settles it, unless a row says "report".
+
+| | Question | Options | Recommendation, and what it means |
+|---|---|---|---|
+| H1 | May `gwz-http` make Windows system calls directly? The rule in gwz-crates allows such ("unsafe") code only in `gwz-process` | (a) Yes, in one Windows module with a reason at each call; (b) a crate of its own, `gwz-winauth`, that holds only them; (c) no | **(b)**: the rule stays simple, because the code that needs care stays in one small place. (c) ends Windows sign-in, against R4 |
+| H2 | Drop probe P3, the slow domain controller? This takes back D12, which stood as a default | (a) Drop it. Sign-in runs on a thread of its own; Ctrl-C and time limits return at once and leave the thread to end by itself, at most a fixed number of them; (b) build a throw-away domain first and maybe a separate process | **(a)**: no case of blocking was ever seen, and the separate process was the largest part of old main's Windows code. The cost: a Python program that runs for long could keep a stuck thread for a while, a small exception to R5 |
+| H3 | Two things on the Windows test machine only you can allow: a test certificate added to your user's trust store (it needs your remote desktop session), and the machine proxy changed for a few minutes by an administrator, with an automatic reset | (a) Both, in one session with you; (b) only the certificate; the machine proxy is tested with a stand-in; (c) neither | **(a)**. With (b) or (c) the release notes name what was not tested on real Windows settings |
+
+Settled already and not asked again: the order of the phases (D2), no way back to the old route (D4), `http://` and `git://`
+(D13).
+
+## 8. Risks
+
+| Risk | What limits it |
+|---|---|
+| `gwz-http` outgrows its limit | Second look after 5.3; the stop rule; PAC, Kerberos and the other `http.*` settings are out |
+| Old company servers that `rustls` does not accept | Named in row 6's rule; the kind of failure says "server identity" or "TLS", not "unreachable" |
+| More things trusted than before (it happened once through a helper library) | Row 6 tests a narrowed set on Linux, not only an added one |
+| Windows found late | Every step runs on Windows before it lands; the Windows rows come in 5.0, not at the end |
+| Proxies now honoured on macOS and Linux break a setup that worked because they were ignored | First item under "What may need a change" in the release notes; the failure names the setting |
+
+## 9. Findings on the way, not part of this phase
+
+- `gwz-core/docs/GitBackend.md` says that on Windows a credential helper comes before the logon session. Measured on 1.0.17
+  it is the other way round. The document should be corrected in 5.9 with the other documentation.
+- The restart plan's L41 is out of date where probe P5 corrected it.
+
+## 10. Limits of this plan
+
+Nothing was built, run or timed for it. The figures for old main come from its records, and it was compared with 1.0.17, not
+with 1.1.0. What the libraries can do was read from their documentation and source; the removal of NTLM from curl was
+checked on curl's own site. One reader checked the draft against the source; the twelve gaps it found are closed here, and
+the corrected text was not checked again. Which `http.*` settings users depend on is not known: the documentation names none.
