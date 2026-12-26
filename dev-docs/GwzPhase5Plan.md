@@ -122,9 +122,9 @@ with and without a helper. You see the possible gain next to the result of the e
 **Size, estimated again:** `gwz-http` about 2,200 lines (1,900 to 2,500; planned 2,100, limit 2,500); `gwz-winauth` about 180 (planned 300), with
 the call that reads the machine proxy.
 
-**Question H5, open.** On Linux a self-signed server certificate made with OpenSSL's defaults and named in `SSL_CERT_FILE` works in 1.1.0;
-`rustls` refuses it. The rule for row 6 would bring in OpenSSL. Proposed instead: accept a server certificate that is exactly the one the
-user named, with its name and dates still checked.
+**H5, answered yes by the operator on 2026-12-26.** On Linux a self-signed server certificate made with OpenSSL's defaults and named in `SSL_CERT_FILE` works in 1.1.0;
+`rustls` refuses it. The rule for row 6 would bring in OpenSSL. Instead `gwz-http` accepts a server certificate that is exactly the one the
+user named, with its name and dates still checked. Step 5.3 builds it, with tests for another certificate, a wrong name and an expired one.
 
 **What the steps take over from the experiment**
 
