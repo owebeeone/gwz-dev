@@ -118,6 +118,11 @@ crate.spec(
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
+    package = "bytes",
+    version = "=1.12.2",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
     package = "cap-fs-ext",
     version = "=4.0.3",
     repositories = ["gwz_core_crates"],
@@ -152,6 +157,25 @@ crate.spec(
 crate.spec(
     package = "getrandom",
     version = "=0.3.4",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "hyper",
+    version = "=1.13.1",
+    default_features = False,
+    features = [
+        "client",
+        "http1",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "hyper-util",
+    version = "=0.1.22",
+    default_features = False,
+    features = [
+        "tokio",
+    ],
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
@@ -215,6 +239,23 @@ crate.spec(
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
+    package = "rustls",
+    version = "=0.23.49",
+    default_features = False,
+    features = [
+        "aws_lc_rs",
+        "prefer-post-quantum",
+        "std",
+        "tls12",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "rustls-platform-verifier",
+    version = "=0.7.1",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
     package = "serde",
     version = "=1.0.230",
     features = [
@@ -238,6 +279,11 @@ crate.spec(
     repositories = ["gwz_core_crates"],
 )
 crate.spec(
+    package = "socket2",
+    version = "=0.6.7",
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
     package = "taut-shape",
     version = "=0.9.2",
     repositories = ["gwz_core_crates"],
@@ -258,6 +304,16 @@ crate.spec(
         "rt-multi-thread",
         "sync",
         "time",
+    ],
+    repositories = ["gwz_core_crates"],
+)
+crate.spec(
+    package = "tokio-rustls",
+    version = "=0.26.6",
+    default_features = False,
+    features = [
+        "aws_lc_rs",
+        "tls12",
     ],
     repositories = ["gwz_core_crates"],
 )

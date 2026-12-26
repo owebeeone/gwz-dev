@@ -133,8 +133,8 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
 |---|---|
 | 5.3 | Try IPv4 and IPv6 addresses side by side (a server on IPv4 only cost 2 s on Windows). Read an answer to its end before a connection is given back; look at a connection before it is used again. Decide whether the limit counts per host or per host and port. Keep the post-quantum key exchange |
 | 5.4 | `no_proxy` with a trailing dot, as Git. Name `http.proxySSLCAInfo` when it is set and ignored |
-| 5.5 | A server that lists without a password but asks for one on the transfer (push): ask the helper then. Report an early refusal such as 413, not a lost connection. A hung helper must not hold Ctrl-C for a second |
-| 5.6 | Certificates signed with RSA-PSS must work. Show "the push body is sent once" again with sign-in and the shared connections together |
+| 5.5 | libgit2 does not read the answer of a push whose server makes no report; gwz-core then drops the exchange (`Line::end`) and would call the push done with nothing sent. It has to finish it. A server that lists without a password but asks for one on the transfer (push): ask the helper then. Report an early refusal such as 413, not a lost connection. A hung helper must not hold Ctrl-C for a second |
+| 5.6 | Certificates signed with RSA-PSS must work. Windows itself takes a named self-signed certificate without basic constraints as an authority; say so in the documentation. Show "the push body is sent once" again with sign-in and the shared connections together |
 
 ## 5. Steps
 
@@ -155,6 +155,18 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   core fills them in 5.4 and 5.5. Certificates are not in it: their variables belong to the program, which reads them once. `Report` tells
   only a new kind of identity, the Windows session: nothing would use the fields for proxy and redirect, and the core knows an `http://`
   address without a report. The crates are 0.2.0 from here on, so **a release of gwz before 5.8 has to publish them first**.
+- **5.2 as built (2026-12-26): 195 lines.** `Answers` in `gwz-credentials`. The key is origin, path as written, user name, and fetch or push. A refused
+  answer blocks only its own key, so the same password can still be offered for another path; each path asks once, also where the helper ignores paths.
+- **5.3 as built (2026-12-27): 1,272 lines** (planned 800). The caller's own thread drives its connection, and only connecting has a thread, because a
+  look-up and the system's check of a certificate can block. The limit of connections counts per host, over all its ports, as for SSH. A named certificate that is
+  no authority's is good for its own server only; the first version let its owner vouch for others, which a second agent found before anything landed. The
+  development program is `gwz-cli/examples/gwz_over_https.rs`. On 2026-12-27 it cloned, fetched and pulled from GitHub (macOS), and from a local server,
+  plain and encrypted, on all three systems. For the release notes: a certificate with its host in the common name alone is refused on macOS and Linux;
+  Windows, which checks certificates itself, takes it.
+- **Open from 5.3:** macOS refuses a named self-signed certificate that has no purpose, as `openssl req -x509` makes it, and Git takes it: look again at the
+  attended run. `gwz-http` and `gwz-ssh` each race a host's addresses, because no shared crate may hold a runtime.
+- **Size, estimated again after 5.3: `gwz-http` 2,200 to 2,700 of its limit of 2,500.** Measured after each step; raising the limit is the operator's decision.
+- **A release from `main` before 5.8** would also have to publish `gwz-http`, which the development program uses. A fix release starts from the last tag instead.
 - **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
   the seam and most of the proxy work. With the overrun of phase 3 (one and a half times) it would be about 5,000, and
   `gwz-http` would pass its limit. So **5.3 is the point to look again**: if it passes 800 lines, you get a new estimate
