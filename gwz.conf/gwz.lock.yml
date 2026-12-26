@@ -60,7 +60,7 @@ members:
     path: gwz-git
     source_id: src_gwz_git
     source_kind: git
-    commit: 146a3a6b7991473395a3474c6f0a0e22d1a4bc71
+    commit: ebe999fa71ac4e2f7581924a5af4068fec7458cf
     branch: main
     detached: false
     dirty: false
