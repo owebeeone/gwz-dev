@@ -104,7 +104,8 @@ with and without a helper. You see the possible gain next to the result of the e
 
 ### Result, 2026-12-26 (rows with a person still open)
 
-**Candidate A holds so far; C is not needed.** A second agent checked the results and tried inputs of its own.
+**A is chosen.** The operator decided on 2026-12-26 to go on as if the two open rows pass, and to run them later: `attended.py` in the
+experiment's folder. **They must have run before 5.8 publishes `gwz-http`**; if one fails, the rule above applies then. A second agent checked the results and tried inputs of its own.
 
 | Row | Result |
 |---|---|
