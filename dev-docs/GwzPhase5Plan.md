@@ -102,6 +102,39 @@ with and without a helper. You see the possible gain next to the result of the e
 **What the lab cannot show:** a real company domain, Kerberos, and NTLM between two machines. This goes in the release notes, as before
 (L31a).
 
+### Result, 2026-12-26 (rows with a person still open)
+
+**Candidate A holds so far; C is not needed.** A second agent checked the results and tried inputs of its own.
+
+| Row | Result |
+|---|---|
+| 1, 2 Windows sign-in | Pass, with NTLM on one machine. 1,000 sign-ins leave nothing behind |
+| 3 Proxy | Pass, 56 cases on each system. **Open:** the real Windows machine proxy (needs a person) |
+| 4 Silent server | Pass: cancel within 0.4 ms, time limit within 0.16 s. On macOS and Windows a few idle threads of the system's certificate check stay; they belong to the system and are accepted |
+| 5, 7, 8 | Pass on all three systems, after repairs in the program |
+| 6 Certificates | Pass on Linux. **Open:** the macOS keychain and the Windows store (need a person). One regression on Linux, see below |
+| 9 Speed | Linux: pass, at most 11 ms slower. macOS and Windows with a stand-in for TLS on libgit2's side: pass after a repair. macOS against GitHub, real TLS for both: 5% to 9% faster than libgit2 |
+| 10 Build | Pass, 25 to 37 s; about 2 to 2.5 MB more in the binary. On Windows shown with the tools hidden, not on a clean machine |
+
+**Possible gain in speed: small.** Sharing helps only when there are more repositories than the limit. Local server, 32 repositories: limit 8,
+1.70 to 1.17 s; limit 32 (the default), 0.60 to 0.57 s. GitHub, 16 repositories: limit 8, 1.12 to 1.02 s; limit 32, 0.61 to 0.58 s.
+
+**Size, estimated again:** `gwz-http` about 2,200 lines (1,900 to 2,500; planned 2,100, limit 2,500); `gwz-winauth` about 180 (planned 300), with
+the call that reads the machine proxy.
+
+**Question H5, open.** On Linux a self-signed server certificate made with OpenSSL's defaults and named in `SSL_CERT_FILE` works in 1.1.0;
+`rustls` refuses it. The rule for row 6 would bring in OpenSSL. Proposed instead: accept a server certificate that is exactly the one the
+user named, with its name and dates still checked.
+
+**What the steps take over from the experiment**
+
+| Step | To do |
+|---|---|
+| 5.3 | Try IPv4 and IPv6 addresses side by side (a server on IPv4 only cost 2 s on Windows). Read an answer to its end before a connection is given back; look at a connection before it is used again. Decide whether the limit counts per host or per host and port. Keep the post-quantum key exchange |
+| 5.4 | `no_proxy` with a trailing dot, as Git. Name `http.proxySSLCAInfo` when it is set and ignored |
+| 5.5 | A server that lists without a password but asks for one on the transfer (push): ask the helper then. Report an early refusal such as 413, not a lost connection. A hung helper must not hold Ctrl-C for a second |
+| 5.6 | Certificates signed with RSA-PSS must work. Show "the push body is sent once" again with sign-in and the shared connections together |
+
 ## 5. Steps
 
 | Step | Goal | Limit | |
