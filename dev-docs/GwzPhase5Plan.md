@@ -133,7 +133,7 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
 |---|---|
 | 5.3 | Try IPv4 and IPv6 addresses side by side (a server on IPv4 only cost 2 s on Windows). Read an answer to its end before a connection is given back; look at a connection before it is used again. Decide whether the limit counts per host or per host and port. Keep the post-quantum key exchange |
 | 5.4 | `no_proxy` with a trailing dot, as Git. Name `http.proxySSLCAInfo` when it is set and ignored |
-| 5.5 | libgit2 does not read the answer of a push whose server makes no report; gwz-core then drops the exchange (`Line::end`) and would call the push done with nothing sent. It has to finish it. A server that lists without a password but asks for one on the transfer (push): ask the helper then. Report an early refusal such as 413, not a lost connection. A hung helper must not hold Ctrl-C for a second |
+| 5.5 | A server that lists without a password but asks for one on the transfer (push): ask the helper then. Report an early refusal such as 413, not a lost connection. A hung helper must not hold Ctrl-C for a second. (This row also said that gwz-core drops a push whose server makes no report and calls it done. That is wrong: libgit2 always asks for a report and fails without one. A test now holds this.) |
 | 5.6 | Certificates signed with RSA-PSS must work. Windows itself takes a named self-signed certificate without basic constraints as an authority; say so in the documentation. Show "the push body is sent once" again with sign-in and the shared connections together |
 
 ## 5. Steps
@@ -165,6 +165,15 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   Windows, which checks certificates itself, takes it.
 - **Open from 5.3:** macOS refuses a named self-signed certificate that has no purpose, as `openssl req -x509` makes it, and Git takes it: look again at the
   attended run. `gwz-http` and `gwz-ssh` each race a host's addresses, because no shared crate may hold a runtime.
+- **5.5 as built (2026-12-27): `gwz-http` +847 lines** (planned 800), now **2,496 of its limit of 2,500**; gwz-core about +16. A password goes to the scheme,
+  host and port of the address, or where a redirect leads to the same host over `https`, for which the helper is asked anew, as Git does. It goes nowhere else.
+  An independent review found six defects, each shown by a test, and all are repaired. A push of 500 MiB took 6 MB of memory. The development
+  program cloned, pushed 3 MiB and followed `http` to `https` with a password on all three systems.
+- **For the release notes, from 5.5:** a redirect on the same host to another port in the clear is followed, but signed in to nowhere; today's gwz signs in there.
+  With `http.followRedirects=false` no redirect is followed, also on the same host. A server behind a proxy that has a sign-in and forwards plain `http://` is not quoted.
+- **Open from 5.5:** a push to a server that makes no report arrives and is told as failed, as with libgit2's own route today. On Windows an early
+  refusal is a lost connection if the server closes at once with the rest unread. On macOS `gwz-process` takes a second to end a cancelled helper; gwz does not wait
+  for it. Git lets a helper's user name win over that of the address, gwz does not, as today. `sign_in_host.rs` in gwz-cli expects a text of libgit2: change it in 5.7.
 - **Size, estimated again after 5.3: `gwz-http` 2,200 to 2,700 of its limit of 2,500.** Measured after each step; raising the limit is the operator's decision.
 - **A release from `main` before 5.8** would also have to publish `gwz-http`, which the development program uses. A fix release starts from the last tag instead.
 - **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
