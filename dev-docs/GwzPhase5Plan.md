@@ -151,6 +151,10 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
 | 5.8 | Publish the new and changed crates and the changed fork, with licence texts. A crate's first publication needs the crates.io key; after that it publishes itself, as in phase 4 | | after 5.7 |
 | 5.9 | Measure, document, review, release | | last |
 
+- **5.1 as built (2026-12-26), smaller than planned.** `Choice` has the proxy and the redirect setting that Git's configuration names; the
+  core fills them in 5.4 and 5.5. Certificates are not in it: their variables belong to the program, which reads them once. `Report` tells
+  only a new kind of identity, the Windows session: nothing would use the fields for proxy and redirect, and the core knows an `http://`
+  address without a report. The crates are 0.2.0 from here on, so **a release of gwz before 5.8 has to publish them first**.
 - **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
   the seam and most of the proxy work. With the overrun of phase 3 (one and a half times) it would be about 5,000, and
   `gwz-http` would pass its limit. So **5.3 is the point to look again**: if it passes 800 lines, you get a new estimate
