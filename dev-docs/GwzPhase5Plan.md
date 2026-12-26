@@ -193,6 +193,31 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   refuses them, and the message says to take the password out. Whether that worked before was not tried; look at it in 5.7.
 - **Open from 5.6:** a step that hangs inside Windows keeps its thread until Windows lets go; the caller does not wait, and there is no limit on such threads. A program that
   acts for another user (impersonation) signs in as the user of its process (read, not run).
+- **5.7 as built (2026-12-27).** The core loses about 650 lines of its own source, `gwz-http` has about 60 more. `gwz` and gwz-py give the core
+  one connector made of two (`Several` in `gwz-connect`). GWZ's libgit2 is built without a network client: `http://`, `https://` and `git://` have a stub
+  that fails, and SHA-256 comes from Windows, from macOS, or elsewhere from the code that is safe across threads. OpenSSL is needed no more to
+  build GWZ. `check_no_credential_code.py` in the core's CI looks for credential code in its dependencies (L44). The warning for `http://` (D13) had been
+  forgotten in 5.1 and is made here: one line for each server.
+- **Found in 5.7 by the CLI's tests for the old route, and mended:** `gwz-http` told a status of 500 or 502, and a server with too old encryption, as "the
+  server said no", and a clone then left out a private member without a word; a 403 was told as a refused sign-in; and an address in which
+  two programs can read two different hosts was no longer refused before anything was sent.
+- **For the release notes, from 5.7:** `git://` is refused; `http://` gives a warning; proxies count now; a Ctrl-C while a server is silent ends with a report;
+  Windows no longer waits for ever for a silent HTTP server; a status of 500 and the like is `RemoteProtocolError`, not `GitCommandFailed`; building needs no
+  OpenSSL. `gwz-core` loses `without_credential_helpers` and `CredentialHelperPolicy`, and `ending_process_with` takes a closure without arguments.
+- **Answered from 5.6, by reading and not tried:** up to 1.1.0, on Windows, a user name and password from the address or a helper were also used for
+  NTLM, for Negotiate beside NTLM, and for Digest. Now they are used for Basic only. Someone whose server takes no Basic, and who signs in as another
+  user than that of the Windows session, can no longer do so. Decide before 5.9: add it, or say it in the release notes.
+- **Tests of 5.7:** the crates 362 on macOS and Linux and 357 on Windows; gwz-core 2,393 and 2,409 and, on Windows, see below; gwz-cli 413, 413 and 393;
+  gwz-py 990 on macOS; the fork's own tests on all three; and the real `gwz` against real servers on all three, on Windows also with its session.
+- **Open, for the operator before 5.9: a Windows session that the server refuses.** Many company servers offer NTLM or Negotiate and a password. Someone who
+  is not signed in to Windows with an account of that server is refused, and gwz stops there (L29). `git` asks the credential helper then
+  and signs in with Basic; up to 1.1.0 gwz asked it too and tried the password with NTLM (measured on Windows, over `http://`). So for them HTTPS may
+  stop working with the next release, unless their user name is in the address; since 5.7 the failure says so. To go on as `git` does would change
+  L29. Against it: whoever sits between with a certificate that is trusted makes the session fail and is then given the password. For it: that one can offer
+  nothing but Basic already.
+- **Seen in 5.7, older than it:** on the Windows test machine (24 processors) a run of the core's library tests fails in some of about 2,240 tests, others each
+  time, often with "The parameter is incorrect" (error 87) on opening a folder: `main` 9, 7 and 1, this step 11, 0 and 10. GitHub's Windows machine passed
+  them for 1.1.0. Whether the tests or the core's file code are at fault is not known.
 - **Size:** `gwz-http` 2,580 of 3,000 after its last planned step. Measured after each step; raising the limit is the operator's decision.
 - **A release from `main` before 5.8** would also have to publish `gwz-http`, `gwz-proxy` and `gwz-winauth`, which the development program uses. A fix release starts from the last tag instead.
 - **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
