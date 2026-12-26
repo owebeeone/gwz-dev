@@ -1193,6 +1193,7 @@ dependencies = [
  "gwz-connect",
  "gwz-git-url",
  "gwz-pool",
+ "gwz-winauth",
  "hyper",
  "hyper-util",
  "rustls",
@@ -1294,6 +1295,14 @@ dependencies = [
  "gwz-process",
  "russh",
  "tokio",
+]
+
+[[package]]
+name = "gwz-winauth"
+version = "0.2.0"
+dependencies = [
+ "cfg-if",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
