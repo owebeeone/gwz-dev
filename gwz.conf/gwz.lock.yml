@@ -69,7 +69,7 @@ members:
     path: gwz-pm-evidence
     source_id: src_gwz_pm_evidence
     source_kind: git
-    commit: 404fec6eb61c440b95e57c73a2e7b1437e6ed51a
+    commit: 2047f8584b06ff721f087ff2698447eaa9bd4fa7
     branch: main
     detached: false
     dirty: false

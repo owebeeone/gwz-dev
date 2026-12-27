@@ -216,9 +216,11 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   it leaves out a member marked `private: true` whose sign-in is refused, ends with `status: Ok`, and such members are the likely ones here. To go on as `git` does would change
   L29. Against it: whoever sits between with a certificate that is trusted makes the session fail and is then given the password. For it: that one can offer
   nothing but Basic already. **To weigh with it:** a user name alone in the address, which the failure recommends, is first tried with an empty password, once for
-  each repository, as `git` does everywhere and 1.1.0 did on macOS and Linux. On Windows it is new. A server that locks an account after a few refusals could
+  each repository and once more for a push to it, as `git` does everywhere and 1.1.0 did on macOS and Linux. On Windows it is new. A server that locks an account after a few refusals could
   lock one in a command over many repositories. At least the release notes should say it.
-- **Review of the phase (2026-12-27):** two reviewers, blind to each other, both NO-GO on the state of 5.7; the design stood. Mended: a user name
+- **Review of the phase (2026-12-27): accepted.** Status: **accepted at gwz-crates fe2145c0, git2-rs ea2e6358, gwz-core b13b08de, gwz-cli 30f2f771, gwz-py 81ff4511,
+  gwz-git 1308eb44 and root a3b3fe92 after both reviewers reported GO in round 3; this accepts steps 5.0 to 5.7 only.** Two reviewers, blind to each other, had both said
+  NO-GO on the state of 5.7; the design stood, and two rounds of corrections were enough. The reports are in the private evidence repository. Mended: a user name
   alone in the address is sent with an empty password, as `git` and 1.1.0 do (a token); after a refused sign-in of the address the helper is asked, as 1.1.0 does;
   on Linux a file that a setting names is trusted beside the system's folder, and a system that has only a bundle file is trusted; of the
   statuses 4xx only 403, 404, 410 and 451 are a "no" after which a clone leaves out a private member; an empty proxy variable switches the
