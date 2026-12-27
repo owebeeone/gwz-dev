@@ -33,7 +33,7 @@ section 7 are the ruling. Step 5.0 starts when 1.1.0 is released.** Asked for by
 | Redirects behave differently on Windows | The same on all three |
 | `GIT_SSL_CAINFO` does nothing. `SSL_CERT_FILE` works on Linux only | Both work on all three. On Windows they add to the system's certificates (L35a) |
 | In gwz-py a stalled HTTPS call cannot be cancelled | It can |
-| HTTPS on macOS and Linux keeps to `--ssh-timeout`, on Windows only while connecting | On all three. `--ssh-timeout 0` turns off only the limit on silence; connecting and signing in then still end after 60 s (L16a). The help says so |
+| HTTPS on macOS and Linux keeps to `--ssh-timeout`, on Windows only while connecting | On all three. `--ssh-timeout 0` turns off only the limit on silence; connecting still ends after 60 s then, and signing in after 5 minutes (L16a). The help says so |
 | Servers with outdated encryption (TLS 1.0, for example) are still accepted | They are refused, and the message says why (H4) |
 | `git://` works; `http://` works silently | `git://` is refused; `http://` works with a warning (D13) |
 
@@ -212,9 +212,26 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
 - **Open, for the operator before 5.9: a Windows session that the server refuses.** Many company servers offer NTLM or Negotiate and a password. Someone who
   is not signed in to Windows with an account of that server is refused, and gwz stops there (L29). `git` asks the credential helper then
   and signs in with Basic; up to 1.1.0 gwz asked it too and tried the password with NTLM (measured on Windows, over `http://`). So for them HTTPS may
-  stop working with the next release, unless their user name is in the address; since 5.7 the failure says so. To go on as `git` does would change
+  stop working with the next release, unless their user name is in the address; since 5.7 the failure says so. **But a clone of a workspace says nothing:**
+  it leaves out a member marked `private: true` whose sign-in is refused, ends with `status: Ok`, and such members are the likely ones here. To go on as `git` does would change
   L29. Against it: whoever sits between with a certificate that is trusted makes the session fail and is then given the password. For it: that one can offer
   nothing but Basic already.
+- **Review of the phase (2026-12-27):** two reviewers, blind to each other, both NO-GO on the state of 5.7; the design stood. Mended: a user name
+  alone in the address is sent with an empty password, as `git` and 1.1.0 do (a token); after a refused sign-in of the address the helper is asked, as 1.1.0 does;
+  on Linux a file that a setting names is trusted beside the system's folder, and a system that has only a bundle file is trusted; of the
+  statuses 4xx only 403, 404, 410 and 451 are a "no" after which a clone leaves out a private member; an empty proxy variable switches the
+  proxy off; a Windows session is not used through a proxy that passes requests on, also if it was taken before.
+- **For the release notes, from the review:** a proxy setting that names a SOCKS proxy fails HTTPS, where 1.1.0 ignored it (way out: `no_proxy`, or an empty
+  `http.proxy` for the address); `SSL_CERT_FILE` or `GIT_SSL_CAINFO` with a file that is gone fails HTTPS on all three systems, where 1.1.0
+  ignored it; `GIT_SSL_CAINFO` adds to the system's certificates and does not replace them as it does for `git`.
+- **For 5.8, from the review:** the changed fork needs new version numbers, and since the review the release check of `git2-rs` refuses it without them (it would
+  have skipped both packages without a word); the licence texts must also be in the `include` lists of the new crates; `gwz-winauth` needs a Windows
+  target for its documentation on docs.rs.
+- **For 5.9, from the review:** the documentation should have one place that lists the settings, the proxy, a private authority, old encryption and a
+  certificate without a host name; a push that got no answer is told only as silent or lost, not that it may have arrived; an idle connection that has gone
+  silent costs each call that takes one the limit on silence; a "no" (403, 404) of a proxy that passes requests on counts as the server's.
+- **Seen on the Windows test machine, not explained:** gwz-py's own Rust tests are built but their program does not start (exit code 0xc00004bc), in 5.7 as after the review.
+  GitHub runs these tests on Linux only; on Windows it installs the package and uses it, which works.
 - **Seen in 5.7, older than it:** on the Windows test machine (24 processors) a run of the core's library tests fails in some of about 2,240 tests, others each
   time, often with "The parameter is incorrect" (error 87) on opening a folder: `main` 9, 7 and 1, this step 11, 0 and 10. GitHub's Windows machine passed
   them for 1.1.0. Whether the tests or the core's file code are at fault is not known.
