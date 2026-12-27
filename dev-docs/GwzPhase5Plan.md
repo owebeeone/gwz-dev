@@ -215,12 +215,15 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   stop working with the next release, unless their user name is in the address; since 5.7 the failure says so. **But a clone of a workspace says nothing:**
   it leaves out a member marked `private: true` whose sign-in is refused, ends with `status: Ok`, and such members are the likely ones here. To go on as `git` does would change
   L29. Against it: whoever sits between with a certificate that is trusted makes the session fail and is then given the password. For it: that one can offer
-  nothing but Basic already.
+  nothing but Basic already. **To weigh with it:** a user name alone in the address, which the failure recommends, is first tried with an empty password, once for
+  each repository, as `git` does everywhere and 1.1.0 did on macOS and Linux. On Windows it is new. A server that locks an account after a few refusals could
+  lock one in a command over many repositories. At least the release notes should say it.
 - **Review of the phase (2026-12-27):** two reviewers, blind to each other, both NO-GO on the state of 5.7; the design stood. Mended: a user name
   alone in the address is sent with an empty password, as `git` and 1.1.0 do (a token); after a refused sign-in of the address the helper is asked, as 1.1.0 does;
   on Linux a file that a setting names is trusted beside the system's folder, and a system that has only a bundle file is trusted; of the
   statuses 4xx only 403, 404, 410 and 451 are a "no" after which a clone leaves out a private member; an empty proxy variable switches the
-  proxy off; a Windows session is not used through a proxy that passes requests on, also if it was taken before.
+  proxy off; a Windows session is not used through a proxy that passes requests on, also if it was taken before. In a second round: the release check of
+  `git2-rs` makes the packages that it compares; `GIT_SSL_CAINFO` and `SSL_CERT_FILE` are both trusted if both are set (up to 5.7 only the first).
 - **For the release notes, from the review:** a proxy setting that names a SOCKS proxy fails HTTPS, where 1.1.0 ignored it (way out: `no_proxy`, or an empty
   `http.proxy` for the address); `SSL_CERT_FILE` or `GIT_SSL_CAINFO` with a file that is gone fails HTTPS on all three systems, where 1.1.0
   ignored it; `GIT_SSL_CAINFO` adds to the system's certificates and does not replace them as it does for `git`.
@@ -230,8 +233,8 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
 - **For 5.9, from the review:** the documentation should have one place that lists the settings, the proxy, a private authority, old encryption and a
   certificate without a host name; a push that got no answer is told only as silent or lost, not that it may have arrived; an idle connection that has gone
   silent costs each call that takes one the limit on silence; a "no" (403, 404) of a proxy that passes requests on counts as the server's.
-- **Seen on the Windows test machine, not explained:** gwz-py's own Rust tests are built but their program does not start (exit code 0xc00004bc), in 5.7 as after the review.
-  GitHub runs these tests on Linux only; on Windows it installs the package and uses it, which works.
+- **Explained:** on the Windows test machine gwz-py's own Rust tests did not start (exit code 0xc00004bc), those of 1.1.0 neither. The program found the `python3.dll` of the
+  store's stand-in first; with Python's own folder first on the path all of them pass. The test script now sets that.
 - **Seen in 5.7, older than it:** on the Windows test machine (24 processors) a run of the core's library tests fails in some of about 2,240 tests, others each
   time, often with "The parameter is incorrect" (error 87) on opening a folder: `main` 9, 7 and 1, this step 11, 0 and 10. GitHub's Windows machine passed
   them for 1.1.0. Whether the tests or the core's file code are at fault is not known.
