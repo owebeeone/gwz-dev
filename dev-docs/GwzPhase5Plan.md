@@ -151,7 +151,7 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
 | 5.5 | Password sign-in, list then transfers with several rounds, streaming, redirects with the host rules of 1.0.23 | 2 × 400 | after 5.2, 5.3 |
 | 5.6 | Windows sign-in, which belongs to one connection: `gwz-winauth` with only the system calls (300), its use in `gwz-http` (200) | 500 | after 5.5 |
 | 5.7 | CLI and gwz-py use it. libgit2's own HTTP and `git://` clients leave the build of the fork, and the old route leaves gwz-core. A check in CI that the core's dependencies hold no credential code (L44). Tests that use `git://` as a slow server move to `http://` | 400 | after 5.4, 5.6 |
-| 5.8 | Publish the new and changed crates and the changed fork, with licence texts. A crate's first publication needs the crates.io key; after that it publishes itself, as in phase 4 | | after 5.7 |
+| 5.8 | Publish the new and changed crates and the changed fork, with licence texts. A crate's first publication needs the crates.io key; after that it publishes itself, as in phase 4. **Done 2027-01-01** | | after 5.7 |
 | 5.9 | Measure, document, review, release | | last |
 
 - **5.1 as built (2026-12-26), smaller than planned.** `Choice` has the proxy and the redirect setting that Git's configuration names; the

@@ -11,8 +11,8 @@ Kept up to date by the session that does the work; the newest state is at the to
 |---|---|---|
 | 1 | Settings file `~/.gwz.conf/config` for choices that can go two ways | Built and reviewed. Tests pass on macOS, Linux and Windows, but for a fault of Windows itself on the test machine (below) |
 | 2 | Crate names on crates.io, so that publishing needs no key | Done 2027-01-01 |
-| 3 | Publish the crates and the fork of libgit2 (step 5.8) | Next. A dry run of the crates passes |
-| 4 | Release 1.2.0 (step 5.9) | After 3. Measured against 1.1.0 on three systems, notes written |
+| 3 | Publish the crates and the fork of libgit2 (step 5.8) | Done 2027-01-01: ten crates at 0.2.0, `gwz-git2` 0.21.1, `gwz-libgit2-sys` 0.18.9+1.9.7 |
+| 4 | Release 1.2.0 (step 5.9) | In progress: `gwz-core`, then `gwz-cli`, then `gwz-py` |
 | 5 | Phases 6 to 8: two processes, Python client, commits and tags without `git` | After 4 |
 
 ## Decided by the operator, 2027-01-01
