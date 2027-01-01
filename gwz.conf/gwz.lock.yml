@@ -15,7 +15,7 @@ members:
     path: gwz-cli
     source_id: src_gwz_cli
     source_kind: git
-    commit: 710e42a1a6afb4e8fa751f5cde0e5d869c231617
+    commit: 7112a831eb6dcb0572b3a68f43b0ee6adf979883
     branch: main
     detached: false
     dirty: false
@@ -24,7 +24,7 @@ members:
     path: gwz-core
     source_id: src_gwz_core
     source_kind: git
-    commit: b519427c56e78fb9d6b460c69ac6cdb7d909c05f
+    commit: 333b1edcac22743243414bbda13192d8e8995287
     branch: main
     detached: false
     dirty: false
@@ -42,7 +42,7 @@ members:
     path: gwz-crates
     source_id: src_gwz_crates
     source_kind: git
-    commit: f989abe6cb34611f0b9362ea1102138d0b9c9bcd
+    commit: 9cb81a0350a1a96c9853360fb122f228143e7f04
     branch: main
     detached: false
     dirty: false
@@ -78,7 +78,7 @@ members:
     path: gwz-py
     source_id: src_gwz_py
     source_kind: git
-    commit: 851401bf947202527d6e8867e999e05eea3cd7ba
+    commit: b0e004639fa4e6cfe6a4585dd5b1f1a312193437
     branch: main
     detached: false
     dirty: false
