@@ -42,10 +42,10 @@ members:
     path: gwz-crates
     source_id: src_gwz_crates
     source_kind: git
-    commit: fe2145c076d8bb6b4dd6891a689de7d8246c079e
+    commit: fb3aff7b7228ee782a0f318ef85fef41a6fe8be8
     branch: main
     detached: false
-    dirty: false
+    dirty: true
     materialized: true
   mem_gwz_credential:
     path: gwz-credential

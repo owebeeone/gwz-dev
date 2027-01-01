@@ -201,7 +201,7 @@ member (`dev-docs/restart-2026-12-24/`).
 |---|---|---|---|
 | L27 | libgit2 on Windows sets send and receive timeouts to infinite and ignores gwz's setting, so HTTPS there can hang for ever | S | Silent server on 1.0.21 |
 | L28 | NTLM and Negotiate sign in a **connection**, not a request. List and every transfer request must use the same one; probe without a body before a push; never resend the push | F | NTLM push on the lab server |
-| L29 | Windows offers the logon session to Negotiate and NTLM; a helper answers Basic. If the logon session is refused, stop | B | Lab rows |
+| L29 | Windows offers the logon session to Negotiate and NTLM; a helper answers Basic. If the logon session is refused, stop (since 2027-01-01 unless the user's settings say `askHelper`) | B | Lab rows |
 | L30 | Offering the logon session to any host that asks is accepted, and must be documented | R | Release note |
 | L31 | 1.0.17 passes servers that enforce channel binding. The new stack must too | F | Enforcing server |
 | L31a | Lab success with Negotiate used NTLM. Kerberos, hardware security keys and certificates held by Pageant are untested, and the exceptions list says so | F | Release note |

@@ -209,7 +209,14 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   user than that of the Windows session, can no longer do so. Decide before 5.9: add it, or say it in the release notes.
 - **Tests of 5.7:** the crates 362 on macOS and Linux and 357 on Windows; gwz-core 2,393 and 2,409 and, on Windows, see below; gwz-cli 413, 413 and 393;
   gwz-py 990 on macOS; the fork's own tests on all three; and the real `gwz` against real servers on all three, on Windows also with its session.
-- **Open, for the operator before 5.9: a Windows session that the server refuses.** Many company servers offer NTLM or Negotiate and a password. Someone who
+- **Answered by the operator, 2027-01-01:** a question that can go either way becomes a setting, both ways are built, and the safer one is built in. So L29 holds
+  unless the user says otherwise: `https.refusedWindowsSession` is `stop` or `askHelper`, and `https.nameWithoutPassword` is `try` or `askHelper` (built in as 1.1.0
+  did: `askHelper` on Windows, `try` elsewhere; the lane owner's choice). They are in `~/.gwz.conf/config`, in Git's format, which the core reads through libgit2
+  when a command first reaches a server over HTTPS or HTTP, and writes if there is none. A workspace cannot set them: they decide where a password goes. With `stop`
+  a refusal is also a warning, once for a server, so a clone that leaves out a private member is no longer silent about it. Documentation: `gwz-cli/docs/Settings.md`.
+- **Answered by the lane owner, 2027-01-01: NTLM and Digest with a password are not added** (see "Answered from 5.6"). To show that it works would need an account with a
+  password on the test machine, which its rules do not allow, and code that signs in must not ship untried. The release notes say it.
+- **Asked until 2027-01-01, kept for the reasons: a Windows session that the server refuses.** Many company servers offer NTLM or Negotiate and a password. Someone who
   is not signed in to Windows with an account of that server is refused, and gwz stops there (L29). `git` asks the credential helper then
   and signs in with Basic; up to 1.1.0 gwz asked it too and tried the password with NTLM (measured on Windows, over `http://`). So for them HTTPS may
   stop working with the next release, unless their user name is in the address; since 5.7 the failure says so. **But a clone of a workspace says nothing:**
