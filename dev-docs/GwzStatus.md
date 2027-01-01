@@ -13,8 +13,8 @@ process of its own if the user wants it: [GwzPhase6Plan.md](GwzPhase6Plan.md).
 | 1 | Release 1.2.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. The published Mac program and wheel were downloaded and tried: they clone and fetch over HTTPS, and a server that poses as another gets no password |
 | 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Done. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
 | 3 | Phase 6: one review by two reviewers | **Accepted.** They said no twice and found 11 faults that held up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](GwzPhase6-RemPlan.md) |
-| 4 | Release 1.3.0 | Next: the whole test run on Windows and Linux, then the new crate `gwz-wire`, then the release |
-| 5 | Phase 7: a Python client that keeps its connections and frees its memory | Planned: [GwzPhase7Plan.md](GwzPhase7Plan.md). After 4 |
+| 4 | Release 1.3.0 | In progress. The whole test run passes on macOS, Linux and Windows. Next: the new crate `gwz-wire`, then the release |
+| 5 | Phase 7: a Python client that keeps its connections and frees its memory | Built as a draft, and its tests pass on macOS: [GwzPhase7Plan.md](GwzPhase7Plan.md). To do: Linux, Windows, speed, a review by two reviewers, release 1.4.0 |
 | 6 | Phase 8: commits and tags without `git` | After 5 |
 
 ## Decided by the operator, 2027-01-01
