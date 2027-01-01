@@ -89,7 +89,7 @@ client, and refuses any other bad key before anything is sent, as one process do
 | 6.4 | Ctrl-C, a killed client, a killed core: nothing is left running, the workspace can be used at once | Done. A core that waits for a server is gone 2 ms after its client was killed. One that writes files goes on for up to one second |
 | 6.5 | Python: the same setting, the same rows | Done on macOS |
 | 6.3, proof | One run with the core under an account that has no keys | Done on Linux: clone, fetch, pull and push over SSH and HTTP, with the client as one account and the core as another that cannot open the key. It found one defect: the core opened the key file itself, only to see whether it is there |
-| 6.6 | One review of the whole phase by two reviewers (wire format and credentials); release 1.3.0 | Both said no in the first round. Everything they found is mended, and both said yes on the third look: [GwzPhase6-RemPlan.md](GwzPhase6-RemPlan.md). The release is next |
+| 6.6 | One review of the whole phase by two reviewers (wire format and credentials); release 1.3.0 | Both said no in the first round. Everything they found is mended, and both said yes on the third look: [GwzPhase6-RemPlan.md](history/GwzPhase6-RemPlan.md). The release is next |
 
 **Exit:** clone, fetch, pull and push run split on macOS, Linux and Windows, over SSH and HTTPS. L44 to L47a each have a
 passing test. With `core.process = inside` nothing is slower than in 1.2.0. What a child costs is measured and told.

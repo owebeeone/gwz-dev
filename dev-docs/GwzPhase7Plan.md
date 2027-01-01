@@ -1,6 +1,6 @@
 # GWZ phase 7: a Python client that lives long
 
-Status: **plan, 2027-01-01; work begins when 1.3.0 is out.** Phase 7 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md),
+Status: **built and accepted, 2027-01-01** ([GwzPhase7-RemPlan-2.md](GwzPhase7-RemPlan-2.md)); released as 1.4.0. Phase 7 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md),
 and the operator's order of 2027-01-01 is to go on without asking. The choices below are the session's. Each says why.
 
 ## 1. What it is for
@@ -29,9 +29,10 @@ Out: sharing connections between programs (D3: no `gwz server`), and sharing the
 **Connectors.** `Ssh::for_operation()` and `Http::for_operation()` give a connector that shares the connections and nothing else that an operation learns:
 
 - *Over SSH* an operation has a number, and a connection remembers the last one that proved itself on it. If it is another's, then before use:
-  the server's key must still be in `known_hosts`, and the key that signed in must sign a new random text, by the agent or the chosen file.
+  the server's key must still be in `known_hosts`, and the key that signed in must sign a new random text, by the agent or the chosen file. It signs once for all
+  connections of the operation. No new key may stand before it in the agent, as that one would sign in now.
   The text is in the form that OpenSSH has for signatures of files (`SSHSIG`), so it can never pass for a sign-in. If anything of that fails, the
-  connection is closed and a new one is made, whose sign-in then tells what is wrong. A connection that was opened with a password is never used by a later operation.
+  connection is closed and a new one is made, whose sign-in then tells what is wrong. A connection that was opened with a password, or with two keys, is never used by a later operation.
 - *Over HTTPS* what helpers answered, what a server took or refused, where redirects led and what was warned of are the operation's own, as now. So a password that was
   corrected meanwhile is asked for again. A connection that the Windows session has signed in serves one operation.
 - The thread that gets the crypto library ready is waited for when the last connector goes, at most some 60 ms. Else Python could end while it is at work, which the library punishes
@@ -39,16 +40,23 @@ Out: sharing connections between programs (D3: no `gwz server`), and sharing the
 
 **`gwz-py`, native.** One class, `Host`, has what the module has now as functions and as a global store: `call`, `submit`, the events, the results. It keeps
 
-- the connector, as long as the settings that an operation reads from the environment equal those before. If they differ it makes a new one, and the old one ends with its last operation;
+- the connector, as long as the settings that an operation reads from the environment equal those before, and for ten minutes at most. After that, or if they differ, it makes a
+  new one, and the old one ends with its last operation. The ten minutes are because a connector reads the trusted certificates only once: one that is added or taken away counts
+  after that time, or at once after `close`;
 - the running calls and operations, each with what cancels it;
-- the records. The 100 last that have ended are kept, and a running one always.
+- the records. The 100 last that have ended are kept, and a running one always;
+- the outputs of `diff` and `log`, which had a global store each. As many as of the records are kept.
 
 `close` refuses new work, cancels what runs, waits for it, and lets go of the rest.
 
-**`gwz-py`, Python.** `Client.close()` and `async with` close the host. Calls run on threads that do not hold up the end of Python, and at its end
-every open host is closed, for at most one second.
+A function of the module, `open_host`, makes it. The functions that the module had for all this are gone. They were never documented; the release notes say so.
 
-**A or B, so both.** How many records to keep: `Client(keep_operations=100)`; `None` keeps all, as now. Whether to keep connections: `Client(keep_connections=True)`; `False` is as now.
+**`gwz-py`, Python.** `Client.close()` and `async with` close the host. Calls run on threads that do not hold up the end of Python, and at its end
+every open host is closed: what waits for a server is cancelled, and what works in a folder is waited for, so that no half-written working tree stays.
+The calls of one client share at most 32 threads and take turns. The connections are closed a minute after the last operation that used one. After a `fork` the child leaves what it has of its
+parent and begins anew.
+
+**A or B, so both.** How many records to keep: `Client(keep_operations=100)`; `None` keeps all, as now. Less than one is refused, as a result must be there when its own call asks for it. Whether to keep connections: `Client(keep_connections=True)`; `False` is as now.
 
 ## 4. Steps
 
@@ -71,3 +79,14 @@ The limit of the restart plan is 800 lines. Work stops at three times that.
 | L48a | Python ends within 2 s while a fetch waits for a silent server, for a call and for a submitted operation, with and without a cancel |
 | Close | After `close` the server sees all connections closed, and no thread of the connectors is left |
 | No harm | `gwz` is as fast as 1.3.0 |
+
+## 6. Built
+
+| | Lines changed in the sources | Tests |
+|---|---:|---:|
+| 7.1 | 183 added, 25 removed | 190 |
+| 7.2 and 7.3 | 769 added, 387 removed; some 200 of each are the same lines, indented | 294 |
+
+- The old Python package fails the test of the end of Python, with and without a submitted operation: it waits for the server.
+- `GwzPyResultRetentionPlan.md`, a draft of 2026-10-19 for the old `main` that was never reviewed, wanted records that only an explicit call releases. The plan that the operator
+  approved on 2026-12-24 took its aim and not its way. With `keep_operations=None` nothing is forgotten before the client is.
