@@ -78,7 +78,7 @@ members:
     path: gwz-py
     source_id: src_gwz_py
     source_kind: git
-    commit: b0e004639fa4e6cfe6a4585dd5b1f1a312193437
+    commit: 62fa033223499633e417dc5b0bb3053ea152046e
     branch: main
     detached: false
     dirty: false
