@@ -39,6 +39,16 @@ the one place where the client picks the settings for an address.
 | C P2-5, the rest: a proxy or key that only the core had found was dropped without a word | For a new repository the core's key, proxy and redirects each have to be among what the client found, also if that is all the same. Else the command fails and says what to do. The client also reads every `path` of an `includeIf`, and those in files that the user's own files include | `what_only_the_core_has_found_for_a_new_repository_is_refused`; `a_proxy_only_for_some_folders_is_used_for_a_clone_into_them`, four shapes, both ways |
 | S P2-5: in a command that clones the core could go without the key, the proxy or the rule for redirects of a remote that is here | For the address of a remote that is here only its own settings count, also for a new repository at the same address | `a_remote_keeps_what_its_own_repository_says`, for fetch, pull and materialize |
 | C P3-7: the number of exchanges | Corrected above | Text |
+| S P3-4, of the third look | `Settings.md` says that the settings of a repository hold for exactly its address | Text |
+| C P3-8, of the third look | `Settings.md` says that they also count for a second clone of that address. The code stays as it was accepted | Text |
+
+**Third look, 2027-01-01: GO on both axes**, [GwzPhase6-ReviewCode-3.md](GwzPhase6-ReviewCode-3.md) and [GwzPhase6-ReviewSafety-3.md](GwzPhase6-ReviewSafety-3.md),
+for gwz-crates `fdb22f29`, gwz-core `f7c38169`, gwz-cli `1720b971`, gwz-py `db6c1895`. No P0, P1 or P2 is open.
+
+Found by the whole test run on macOS after this, and older than the phase (since 1.2.0): in one of several thousand runs `gwz` was reported as crashed although it
+had done its work. The crypto library must not be in use when the process ends, and a thread may still be getting it ready. `gwz` now ends without what
+libraries have for that moment (`interrupt.rs`, `nothing_of_a_library_runs_when_a_command_ends`). Windows ends the other threads first and has no such fault.
+The same can happen in Python, if the program ends within some 50 ms of a first failed connection; phase 7 gives the connector an owner that can wait for it.
 
 ## Left as it is
 

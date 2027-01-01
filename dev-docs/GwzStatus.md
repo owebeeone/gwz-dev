@@ -11,10 +11,11 @@ process of its own if the user wants it: [GwzPhase6Plan.md](GwzPhase6Plan.md).
 | | Step | State |
 |---|---|---|
 | 1 | Release 1.2.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. The published Mac program and wheel were downloaded and tried: they clone and fetch over HTTPS, and a server that poses as another gets no password |
-| 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Built. All tests pass on macOS and Linux with the core in either place; Windows runs again with the corrections of step 4 |
-| 3 | Phase 6: proof run with the core under an account without keys, and what a child costs in time | Done. It works on Linux over SSH and HTTP, and found one defect, now mended. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
-| 4 | Phase 6: one review by two reviewers, then release 1.3.0 | Both reviewers said no and found 9 faults that hold up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](GwzPhase6-RemPlan.md). Next: the reviewers look again |
-| 5 | Phases 7 and 8: a Python client that lives long, commits and tags without `git` | After 4 |
+| 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Done. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
+| 3 | Phase 6: one review by two reviewers | **Accepted.** They said no twice and found 11 faults that held up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](GwzPhase6-RemPlan.md) |
+| 4 | Release 1.3.0 | Next: the whole test run on Windows and Linux, then the new crate `gwz-wire`, then the release |
+| 5 | Phase 7: a Python client that keeps its connections and frees its memory | Planned: [GwzPhase7Plan.md](GwzPhase7Plan.md). After 4 |
+| 6 | Phase 8: commits and tags without `git` | After 5 |
 
 ## Decided by the operator, 2027-01-01
 
@@ -44,6 +45,8 @@ Nothing that holds up the release.
 
 ## Done since the last look
 
+- **A rare false crash report, in 1.2.0 on macOS and Linux, is mended.** A command that had done its work could end as `Abort trap: 6`, because it ended while the encryption for HTTPS
+  was still getting ready on another thread. It happened once in some thousands of test runs, and in none of 3,000 real fetches.
 - The two tests that needed a person ran without one, on GitHub's machines: a company certificate in the real stores of macOS and
   Windows, and the real proxy setting of a Windows machine. All pass. They run again with every push to `gwz-crates`.
 - **The tests of the core that failed now and then on Windows: it is Windows.** For a few milliseconds at a time, when its E: drive is busy, the test machine opens the whole disk
