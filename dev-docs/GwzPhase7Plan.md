@@ -29,9 +29,10 @@ Out: sharing connections between programs (D3: no `gwz server`), and sharing the
 **Connectors.** `Ssh::for_operation()` and `Http::for_operation()` give a connector that shares the connections and nothing else that an operation learns:
 
 - *Over SSH* an operation has a number, and a connection remembers the last one that proved itself on it. If it is another's, then before use:
-  the server's key must still be in `known_hosts`, and the key that signed in must sign a new random text, by the agent or the chosen file.
+  the server's key must still be in `known_hosts`, and the key that signed in must sign a new random text, by the agent or the chosen file. It signs once for all
+  connections of the operation. No new key may stand before it in the agent, as that one would sign in now.
   The text is in the form that OpenSSH has for signatures of files (`SSHSIG`), so it can never pass for a sign-in. If anything of that fails, the
-  connection is closed and a new one is made, whose sign-in then tells what is wrong. A connection that was opened with a password is never used by a later operation.
+  connection is closed and a new one is made, whose sign-in then tells what is wrong. A connection that was opened with a password, or with two keys, is never used by a later operation.
 - *Over HTTPS* what helpers answered, what a server took or refused, where redirects led and what was warned of are the operation's own, as now. So a password that was
   corrected meanwhile is asked for again. A connection that the Windows session has signed in serves one operation.
 - The thread that gets the crypto library ready is waited for when the last connector goes, at most some 60 ms. Else Python could end while it is at work, which the library punishes
@@ -44,14 +45,16 @@ Out: sharing connections between programs (D3: no `gwz server`), and sharing the
   after that time, or at once after `close`;
 - the running calls and operations, each with what cancels it;
 - the records. The 100 last that have ended are kept, and a running one always;
-- the outputs of `diff` and `log`, which had a global store each.
+- the outputs of `diff` and `log`, which had a global store each. As many as of the records are kept.
 
 `close` refuses new work, cancels what runs, waits for it, and lets go of the rest.
 
 A function of the module, `open_host`, makes it. The functions that the module had for all this are gone. They were never documented; the release notes say so.
 
 **`gwz-py`, Python.** `Client.close()` and `async with` close the host. Calls run on threads that do not hold up the end of Python, and at its end
-every open host is closed, for at most one second.
+every open host is closed: what waits for a server is cancelled, and what works in a folder is waited for, so that no half-written working tree stays.
+The calls of one client share at most 32 threads and take turns. An idle minute closes the connections. After a `fork` the child leaves what it has of its
+parent and begins anew.
 
 **A or B, so both.** How many records to keep: `Client(keep_operations=100)`; `None` keeps all, as now. Less than one is refused, as a result must be there when its own call asks for it. Whether to keep connections: `Client(keep_connections=True)`; `False` is as now.
 

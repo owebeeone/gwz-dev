@@ -1063,14 +1063,14 @@ dependencies = [
 
 [[package]]
 name = "gwz-connect"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "gwz-git-url",
 ]
 
 [[package]]
 name = "gwz-connect-testkit"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "gwz-connect",
  "gwz-git-url",
@@ -1125,7 +1125,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-credentials"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "aws-lc-rs",
  "base64ct",
@@ -1161,7 +1161,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-git-url"
-version = "0.3.0"
+version = "0.3.1"
 
 [[package]]
 name = "gwz-git2"
@@ -1182,7 +1182,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-http"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "aws-lc-rs",
  "bytes",
@@ -1233,14 +1233,14 @@ dependencies = [
 
 [[package]]
 name = "gwz-pool"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "gwz-connect",
 ]
 
 [[package]]
 name = "gwz-process"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cfg-if",
  "gwz-connect",
@@ -1251,7 +1251,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-proxy"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cfg-if",
  "gwz-connect",
@@ -1292,7 +1292,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-ssh"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "aws-lc-rs",
  "base64ct",
@@ -1308,7 +1308,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-winauth"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cfg-if",
  "windows-sys 0.61.2",
@@ -1316,7 +1316,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-wire"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cfg-if",
  "gwz-connect",
