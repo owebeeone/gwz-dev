@@ -53,7 +53,7 @@ A function of the module, `open_host`, makes it. The functions that the module h
 
 **`gwz-py`, Python.** `Client.close()` and `async with` close the host. Calls run on threads that do not hold up the end of Python, and at its end
 every open host is closed: what waits for a server is cancelled, and what works in a folder is waited for, so that no half-written working tree stays.
-The calls of one client share at most 32 threads and take turns. An idle minute closes the connections. After a `fork` the child leaves what it has of its
+The calls of one client share at most 32 threads and take turns. The connections are closed a minute after the last operation that used one. After a `fork` the child leaves what it has of its
 parent and begins anew.
 
 **A or B, so both.** How many records to keep: `Client(keep_operations=100)`; `None` keeps all, as now. Less than one is refused, as a result must be there when its own call asks for it. Whether to keep connections: `Client(keep_connections=True)`; `False` is as now.
