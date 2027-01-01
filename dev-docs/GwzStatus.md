@@ -48,6 +48,8 @@ Nothing that holds up the release.
   folder is named through a symbolic link, or on Windows by its short name. Git compares with the name it was called by as well. What stands there, such as a proxy, is then not
   used, without a word. With the resolved name in the configuration it works. Mended with phase 8 for commits and tags; for the settings of remotes it stays open.
 
+- Found 2027-01-02, seen with the installed 1.1.0 and not yet tried with later ones: `gwz merge` stops half way if a fast-forward moves a submodule's commit. Git leaves the submodule's own files where they were, so the repository
+  counts as modified, and `gwz merge --continue` and `--abort` both refuse. Nothing is lost: `git submodule update` in that repository, then `gwz merge --continue`, completes it. It came with phase 8, whose fork has `libgit2` as a submodule.
 - Found 2027-01-02, and so in every release: a Ctrl-C, or a closed terminal, at the wrong moment of a command that changes a repository's index, such as `gwz merge`, `gwz stash` or a switch of branches, can
   leave the file `index.lock`. Git then refuses to work there and names the file, which can be removed. 1.5.0 mends it for `gwz commit`, `gwz tag` and `gwz add`. What was made for them fits the others too.
 
