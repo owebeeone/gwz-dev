@@ -1,10 +1,10 @@
 # GWZ: where the work stands
 
 Kept up to date by the session that does the work; the newest state is at the top of each list. The plan is
-[GwzPhase5Plan.md](GwzPhase5Plan.md), and the phases after it are in [GwzRestartPlan.md](GwzRestartPlan.md).
+[GwzRestartPlan.md](GwzRestartPlan.md); each phase has a plan of its own.
 
-**Updated 2027-01-01.** Latest release: **1.2.0** (2027-01-01), HTTPS through gwz's own connector. Next: **1.3.0**, the core in a
-process of its own if the user wants it: [GwzPhase6Plan.md](GwzPhase6Plan.md).
+**Updated 2027-01-01.** Latest release: **1.3.0** (2027-01-01), the core in a process of its own if the user wants it. Next: **1.4.0**, a
+Python client that lives long: [GwzPhase7Plan.md](GwzPhase7Plan.md).
 
 ## Now
 
@@ -12,10 +12,10 @@ process of its own if the user wants it: [GwzPhase6Plan.md](GwzPhase6Plan.md).
 |---|---|---|
 | 1 | Release 1.2.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. The published Mac program and wheel were downloaded and tried: they clone and fetch over HTTPS, and a server that poses as another gets no password |
 | 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Done. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
-| 3 | Phase 6: one review by two reviewers | **Accepted.** They said no twice and found 11 faults that held up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](GwzPhase6-RemPlan.md) |
-| 4 | Release 1.3.0 | In progress. The whole test run passes on macOS, Linux and Windows; on Windows 11 tests of the core failed at first and passed three times by themselves (the E: drive, below). The eleven crates are published at 0.3.0, `gwz-wire` for the first time. Next: `gwz-core`, `gwz-cli`, `gwz-py` |
-| 5 | Phase 7: a Python client that keeps its connections and frees its memory | Built as a draft, and its tests pass on macOS: [GwzPhase7Plan.md](GwzPhase7Plan.md). To do: Linux, Windows, speed, a review by two reviewers, release 1.4.0 |
-| 6 | Phase 8: commits and tags without `git` | After 5 |
+| 3 | Phase 6: one review by two reviewers | **Accepted.** They said no twice and found 11 faults that held up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](history/GwzPhase6-RemPlan.md) |
+| 4 | Release 1.3.0 | `gwz-core` and `gwz` are on crates.io, and the five programs of `gwz` on GitHub. The published Mac program was installed in an empty home and tried: it clones in both modes, and a server that poses as another gets no password. `gwz-py`: GitHub builds the wheels |
+| 5 | Phase 7: a Python client that keeps its connections and frees its memory | Built. Both reviewers said no, with one severe fault (the end of Python could cut a write to a working tree in half) and eight lesser ones that hold up the release. All are mended, each with a test: [GwzPhase7-RemPlan.md](GwzPhase7-RemPlan.md). Next: the reviewers look again, all tests again, release 1.4.0 |
+| 6 | Phase 8: commits and tags without `git` | Planned: [GwzPhase8Plan.md](GwzPhase8Plan.md) |
 
 ## Decided by the operator, 2027-01-01
 
@@ -46,6 +46,9 @@ Nothing that holds up the release.
 - Found 2027-01-01, and so in every release that uses libgit2: a part of Git's configuration that counts only for a folder (`[includeIf "gitdir:…"]`) does not count in gwz if the
   folder is named through a symbolic link, or on Windows by its short name. Git compares with the name it was called by as well. What stands there, such as a proxy, is then not
   used, without a word. With the resolved name in the configuration it works. To be mended with phase 8, which changes the libgit2 fork anyway.
+
+- Found 2027-01-01 with the installed 1.1.0: `gwz commit` in a member stages the new lock in the root. If `gwz merge` of some members comes next, before the root is committed, it merges
+  them and then stops with `MergeDrift`; `--continue` stops in the same way. `gwz merge --abort` brings all back. It should refuse before it changes anything.
 
 ## Done since the last look
 
