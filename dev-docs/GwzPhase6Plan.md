@@ -72,6 +72,7 @@ The client treats the core as the less trusted side. Before it opens anything it
 3. **Identity, proxy, redirects.** From the client's own reading of the configuration. What the core sends only picks between those
    that the client found itself: two remotes with one address; the possible names of a new repository's remote; or a proxy that the
    user has only for some folders (`includeIf`), where only the core knows the folder of a new repository. Anything else is refused.
+   For the address of a remote that is here, only the settings of its own repository count.
 4. **Settings** such as `https.refusedWindowsSession` are read by the client, as now.
 5. If the client cannot read the workspace, it admits nothing.
 

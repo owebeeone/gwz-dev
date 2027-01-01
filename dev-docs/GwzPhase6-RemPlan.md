@@ -11,9 +11,9 @@ S P2-1, S P2-2, C P2-4 and C P2-5: the client judged by the method's name and by
 |---|---|---|
 | C P2-1, a drop overtakes data | A message that waits belongs to its exchange. Giving up an exchange takes back what still waits for it, then sends the drop | `wire.rs`: `a_cancel_arrives_under_load`, 1, 2, 8 and 24 exchanges, half of them writing, 8 times each |
 | C P2-2, a drop for what was never asked | The drop is sent only if the client was asked for the exchange | `an_exchange_that_was_not_asked_for_is_not_given_up_either`: 40,000 deadlines and 50 cancels of 16 threads |
-| C P2-3, a core that does not read | The client holds one reply for each exchange; a core that asks again before it has read the last one ends the call. Threads are counted until they have ended, at most 64 | `a_core_that_does_not_read_is_given_up`, reads and exchanges |
+| C P2-3, a core that does not read | The client holds one reply for each exchange; a core that asks again before it has read the last one ends the call. Exchanges that were given up count until their threads have ended, at most 4,096 together | `a_core_that_does_not_read_is_given_up`, reads and exchanges |
 | C P2-4, publishing with a member that is not here or a fork | The client reads from the root's commit what publication looks up, and admits these addresses for listing only | `a_root_is_published_when_a_member_is_not_here_or_comes_from_a_fork`, both ways; `what_publishes_the_root_lists_the_members_that_its_commit_names` |
-| C P2-5, a remote that is not called `origin` | For a new repository the client tries each name that the manifest and the user's settings and options have. What the core says has to be one of the results, or the exchange is refused | `a_proxy_only_for_remotes_of_one_name_is_used_for_a_new_repository`, both ways; `a_new_repository_gets_what_is_for_the_name_of_its_remote` |
+| C P2-5, a remote that is not called `origin` | For a new repository the client tries each name that the manifest and the user's settings and options have. What the core says has to be one of the results, or the exchange is refused (that second half was complete only in round 2) | `a_proxy_only_for_remotes_of_one_name_is_used_for_a_new_repository`, both ways; `a_new_repository_gets_what_is_for_the_name_of_its_remote` |
 | C P3-1, interrupted reads | The first byte of a message is read like the rest | `a_read_that_is_interrupted_goes_on`, on both sides and at each byte |
 | C P3-2, codes | What the client refuses because of a setting, a key or `core.cloneHosts` is `BadSetting`; with S P2-4 a bad key is found by the core, with its old code | `a_key_that_cannot_be_used_has_the_same_code_in_both_processes` |
 | C P3-3, text of `core.cloneHosts` | A known host with another port or without encryption is named as that | `admission/tests.rs`, the rows of near addresses |
@@ -28,7 +28,22 @@ S P2-1, S P2-2, C P2-4 and C P2-5: the client judged by the method's name and by
 | S P3-2, passwords in addresses | `Settings.md` and the release notes say that the core knows these | Text |
 | S P3-3, the next command | `Settings.md` and the message say that the next command in the workspace reaches the host | `a_clone_in_two_processes_contacts_no_host_that_nobody_named_before`, with a `materialize` after the refusal |
 
+## Round 2, 2027-01-01
+
+Second look: [GwzPhase6-ReviewCode-2.md](GwzPhase6-ReviewCode-2.md), [GwzPhase6-ReviewSafety-2.md](GwzPhase6-ReviewSafety-2.md). All
+findings of round 1 are closed but for a part of C P2-5, and the patch had brought in one new fault. Neither is architectural. Both are in
+the one place where the client picks the settings for an address.
+
+| Finding | What changed | Closure test |
+|---|---|---|
+| C P2-5, the rest: a proxy or key that only the core had found was dropped without a word | For a new repository the core's key, proxy and redirects each have to be among what the client found, also if that is all the same. Else the command fails and says what to do. The client also reads every `path` of an `includeIf`, and those in files that the user's own files include | `what_only_the_core_has_found_for_a_new_repository_is_refused`; `a_proxy_only_for_some_folders_is_used_for_a_clone_into_them`, four shapes, both ways |
+| S P2-5: in a command that clones the core could go without the key, the proxy or the rule for redirects of a remote that is here | For the address of a remote that is here only its own settings count, also for a new repository at the same address | `a_remote_keeps_what_its_own_repository_says`, for fetch, pull and materialize |
+| C P3-7: the number of exchanges | Corrected above | Text |
+
 ## Left as it is
+
+- If a rule of `url.*.insteadOf` also applies to its own result, GWZ rewrites an address twice. In one process that happens as well, and in a
+  child the address is then refused when the root is published.
 
 - A user name in the address of a new repository on a known host is the core's choice. It can only read there.
 - A core that hangs without ending needs a second Ctrl-C, as one process does.
