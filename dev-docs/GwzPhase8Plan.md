@@ -1,6 +1,6 @@
 # GWZ phase 8: everyday commands without the `git` program
 
-Status: **plan, 2027-01-01; nothing is built.** Phase 8 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md) (decision D6, lessons L49 to L51),
+Status: **built, 2027-01-02; not reviewed yet.** What came out otherwise than planned is in section 6. Phase 8 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md) (decision D6, lessons L49 to L51),
 and the operator's order of 2027-01-01 is to go on without asking. The choices below are the session's. Each says why.
 
 ## 1. What it is for
@@ -71,3 +71,21 @@ For the special forms of Git (`:(exclude)`, `*`, and so on) it starts `git rev-l
 | Setting | With `program`, every commit and tag goes to Git |
 | `log -- PATH` | The same commits in the same order as `git log -- PATH` over histories with merges, equal dates, and ranges; 1,000 commits in the time of one start of Git, about |
 | `gitdir:` | A condition with the link's name counts, and one with the resolved name still does |
+
+## 6. What came out otherwise
+
+- **`gwz log -- PATH` with Git's special forms starts `git rev-list` a few times**, not once: each asks for twice as many commits as the one before, so a thousand commits take five starts and not a thousand.
+- **The name of a link counts for commits and tags only.** To use it everywhere, gwz's own working folder would have to be the link, and gwz refuses a workspace that is a link, on purpose.
+  Remote settings such as a proxy or `insteadOf` under a `gitdir:` condition still need the resolved name. Recorded as open.
+- **The reads (8.5):** `gwz-core` uses those of `gwz-git` and lost its own, 13 in all. `read_commit` has no user in gwz; it stays as the way to read back a commit that the crate has made.
+- **A commit that Ctrl-C stopped** is told as "git commit was stopped", no longer "git was stopped".
+
+Measured on a Mac, median, against the released 1.3.0:
+
+| | 1.3.0 | New |
+|---|---:|---:|
+| `gwz commit`, 19 repositories and the root | 458 ms | 96 ms |
+| `gwz tag`, 20 and the root | 258 ms | 47 ms |
+| `gwz log -n 20 -- PATH`, 4,000 commits | 208 ms | 12 ms |
+| `gwz log -n 1000 -- PATH`, 4,000 commits | 16,174 ms | 70 ms |
+| `gwz --version` | 6.1 ms | 6.3 ms |
