@@ -49,16 +49,31 @@ Nothing that holds up the release.
   folder is named through a symbolic link, or on Windows by its short name. Git compares with the name it was called by as well. What stands there, such as a proxy, is then not
   used, without a word. With the resolved name in the configuration it works. Mended with phase 8 for commits and tags; for the settings of remotes it stays open.
 
-- Found 2027-01-02, seen with 1.1.0 and 1.4.0: `gwz merge` stops half way if a fast-forward moves a submodule's commit. Git leaves the submodule's own files where they were, so the repository
-  counts as modified, and `gwz merge --continue` and `--abort` both refuse. Nothing is lost: `git submodule update` in that repository, then `gwz merge --continue`, completes it. It came with phase 8, whose fork has `libgit2` as a submodule.
-- Found 2027-01-02, and so in every release: a Ctrl-C, or a closed terminal, at the wrong moment of a command that changes a repository's index, such as `gwz merge`, `gwz stash` or a switch of branches, can
-  leave the file `index.lock`. Git then refuses to work there and names the file, which can be removed. 1.5.0 mends it for `gwz commit`, `gwz tag` and `gwz add`. What was made for them fits the others too.
-
-- Found 2027-01-01 with the installed 1.1.0: `gwz commit` in a member stages the new lock in the root. If `gwz merge` of some members comes next, before the root is committed, it merges
-  them and then stops with `MergeDrift`; `--continue` stops in the same way. `gwz merge --abort` brings all back. It should refuse before it changes anything.
+- **Signed tags and commits without `git`**, asked about 2027-01-02. It needs no library beside `gwz-git`, which already writes tags over libgit2; it needs a signer. Tried by hand: a tag written
+  without Git and signed with an SSH key is byte for byte that of `git tag -s`. The SSH library that gwz has can sign, with a key file or through an agent (not tried yet). For GPG keys gwz would start `gpg`, as
+  Git does. It would change D6 of the plan, which leaves signing to Git. Waits for the operator: whether to plan it, as 1.6.0.
+- Found 2027-01-02, left open with 1.5.1: with `core.process = child`, an end by a signal is not put off while the child writes files in a `gwz pull`.
+- Found 2027-01-02, and older, **a loss**: `gwz pull --sync rebase` deletes a nested repository with its own `.git`, and its commits that were not pushed, if the remote removed it and the branches have diverged. The check that a merge now makes (`refuse_loss_by_merge`) belongs in `rebase_onto` too.
+- Found 2027-01-02, and older, a loss: a change in a submodule that Git was told to hide (`assume-unchanged`, `skip-worktree`) goes with the folder, if the other side removed the submodule.
+- Found 2027-01-02, and older: a signal at the moment in which a fetch writes the branches it got can leave a lock file of such a branch, which stops the next fetch until it is removed.
+- Found 2027-01-02, and older: if a merge stopped with `MergeDrift` and the root was then committed, neither `--continue` nor `--abort` gets on.
+- Found 2027-01-02: `gwz pull` refuses a repository whose submodule is not at the recorded commit, before it changes anything; `git pull` does not. After a pull that moved a submodule, `git submodule
+  update` has to come before the next one. And `gwz add DIR` of a repository that lies in a member and is no submodule yet says `Ok` and adds nothing; `git add` adds it, with a warning.
 
 ## Done since the last look
 
+- **The three faults of `gwz merge` are mended, for 1.5.1.** All are older than 1.5.0, and each has tests.
+  - It stopped for good after it had moved a submodule's commit, because the submodule's own files stay behind, as with Git. What is checked out in a submodule no longer counts as work in the
+    way. A conflict in a submodule's commit, which also got stuck, can be resolved or aborted. `gwz pull` had the same fault after its move.
+  - It stopped with `MergeDrift` if a `gwz commit` in a member had left the lock staged in the root. That lock now goes into the commit of the merge. Other changes in `gwz.conf` are refused before
+    anything moves.
+  - An end by a signal could leave lock files or a half-written working tree in `merge`, `stash`, `branch` and `pull`. Ended 16 times just as the files were being written, 1.5.0 left lock files 8 times and a
+    half-written tree 11 times, the new one never.
+  - A merge that 1.5.0 left stuck is aborted by 1.5.1, if nothing was resolved or committed in the root since; if it has no conflict, it is also completed. Otherwise `git merge --abort` in the member and then `gwz merge --abort` helps.
+  - One reviewer looked before the release, said no, and was right: with the first version of the change, `--abort` of a conflict in a submodule emptied the submodule's folder, with any work in it.
+    In the second round the same reviewer found that the merge itself did so too, if the other side had replaced the submodule by a folder. Nothing of it was released.
+    One rule now holds for a merge, its abort and the way back from it: the folder of a submodule goes only if it is empty or an exact clone. Otherwise `gwz` refuses before anything moves.
+    That also ends an older loss: 1.5.0 deleted a nested repository with its own `.git`, if the other side had removed it. A merge no longer does that; for `gwz pull --sync rebase` see the open faults.
 - **A rare false crash report, in 1.2.0 on macOS and Linux, is mended.** A command that had done its work could end as `Abort trap: 6`, because it ended while the encryption for HTTPS
   was still getting ready on another thread. It happened once in some thousands of test runs, and in none of 3,000 real fetches.
 - The two tests that needed a person ran without one, on GitHub's machines: a company certificate in the real stores of macOS and
