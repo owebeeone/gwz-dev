@@ -3,8 +3,8 @@
 Kept up to date by the session that does the work; the newest state is at the top of each list. The plan is
 [GwzRestartPlan.md](GwzRestartPlan.md); each phase has a plan of its own.
 
-**Updated 2027-01-02.** Latest release: **1.3.0** (2027-01-01), the core in a process of its own if the user wants it. Next: **1.4.0**, a
-Python client that lives long: [GwzPhase7Plan.md](GwzPhase7Plan.md).
+**Updated 2027-01-02.** Latest release: **1.4.0** (2027-01-02), a Python client that lives long. Next: **1.5.0**, everyday commands without
+`git`: [GwzPhase8Plan.md](GwzPhase8Plan.md).
 
 ## Now
 
@@ -14,8 +14,9 @@ Python client that lives long: [GwzPhase7Plan.md](GwzPhase7Plan.md).
 | 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Done. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
 | 3 | Phase 6: one review by two reviewers | **Accepted.** They said no twice and found 11 faults that held up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](history/GwzPhase6-RemPlan.md) |
 | 4 | Release 1.3.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. The published Mac program and wheel were tried in an empty home: they clone in both modes, and a server that poses as another gets no password |
-| 5 | Phase 7: a Python client that keeps its connections and frees its memory | **Accepted.** The two reviewers said no twice, with one severe fault (the end of Python could cut a write to a working tree in half) and ten lesser ones that held up the release, then yes. All are mended, each with a test: [GwzPhase7-RemPlan.md](GwzPhase7-RemPlan.md), [GwzPhase7-RemPlan-2.md](GwzPhase7-RemPlan-2.md). Next: release 1.4.0 |
-| 6 | Phase 8: commits, tags and path history without `git` | Built, and all tests pass on the Mac. Linux, Windows and the review come next: [GwzPhase8Plan.md](GwzPhase8Plan.md). On the Mac, against 1.3.0: a commit in 20 repositories takes 96 ms, not 458; a tag 47, not 258; `gwz log -n 1000 -- PATH` over 4,000 commits 0.07 s, not 16 s |
+| 5 | Phase 7: a Python client that keeps its connections and frees its memory | **Accepted.** The two reviewers said no twice, with one severe fault (the end of Python could cut a write to a working tree in half) and ten lesser ones that held up the release, then yes. All are mended, each with a test: [GwzPhase7-RemPlan.md](history/GwzPhase7-RemPlan.md), [GwzPhase7-RemPlan-2.md](history/GwzPhase7-RemPlan-2.md) |
+| 6 | Release 1.4.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. GitHub's tests held it up, for a good reason: with Python 3.10 and 3.11 on Linux, a program that ended while a call still waited for a server ended as crashed. The cause was found and reproduced on the Raspberry Pi, where it came in 8 of 8 rounds and with the mended client in none. The published Mac program was tried in an empty home: it clones and fetches in both modes, and a server that poses as another gets no password |
+| 7 | Phase 8: commits, tags and path history without `git` | **Accepted** in the third round. The reviewer said no twice and found eight faults that held up the release. The worst two: a commit at the same moment as another `git` command could undo that command's work, and a Ctrl-C during a commit could leave a lock that stops Git in that repository. All are mended, and all tests pass on macOS, Linux and Windows. Next: release 1.5.0. On the Mac, against 1.3.0: a commit in 20 repositories takes 107 ms, not 469; a tag 49, not 251; `gwz log -n 1000 -- PATH` over 4,000 commits 0.08 s, not 17 s |
 
 ## Decided by the operator, 2027-01-01
 
@@ -45,7 +46,10 @@ Nothing that holds up the release.
 
 - Found 2027-01-01, and so in every release that uses libgit2: a part of Git's configuration that counts only for a folder (`[includeIf "gitdir:…"]`) does not count in gwz if the
   folder is named through a symbolic link, or on Windows by its short name. Git compares with the name it was called by as well. What stands there, such as a proxy, is then not
-  used, without a word. With the resolved name in the configuration it works. To be mended with phase 8, which changes the libgit2 fork anyway.
+  used, without a word. With the resolved name in the configuration it works. Mended with phase 8 for commits and tags; for the settings of remotes it stays open.
+
+- Found 2027-01-02, and so in every release: a Ctrl-C, or a closed terminal, at the wrong moment of a command that changes a repository's index, such as `gwz merge`, `gwz stash` or a switch of branches, can
+  leave the file `index.lock`. Git then refuses to work there and names the file, which can be removed. 1.5.0 mends it for `gwz commit`, `gwz tag` and `gwz add`. What was made for them fits the others too.
 
 - Found 2027-01-01 with the installed 1.1.0: `gwz commit` in a member stages the new lock in the root. If `gwz merge` of some members comes next, before the root is committed, it merges
   them and then stops with `MergeDrift`; `--continue` stops in the same way. `gwz merge --abort` brings all back. It should refuse before it changes anything.
