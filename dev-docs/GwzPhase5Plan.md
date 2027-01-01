@@ -219,7 +219,9 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   One reviewer looked at the change, as it says where a password goes: NO-GO with two faults in the documentation, then GO.
 - **Seen on 2027-01-01, in tests:** the Ctrl-C test failed in 3 of 286 runs on a busy Mac, because one of its two remotes was a folder, and a Ctrl-C while libgit2
   works with a folder ends `gwz` without an answer, as intended. Both are silent servers now: 0 of 343. On Linux one test of the core failed once with "git was stopped: the
-  operation was cancelled", though nobody had cancelled; not explained. On GitHub's Windows machine closing a busy SSH connection took 180 ms once, where its test allows 100 ms.
+  operation was cancelled", though nobody had cancelled. Explained and mended: each default backend of `gwz-core` took the terminal for itself, so two that ran `git commit` at the
+  same moment took it from each other, and the loser cancelled. With a terminal, 5 of 6 runs of 108 tests failed on the Mac, and none of 3 afterwards. `gwz` and `gwz-py` lend
+  their one terminal and never had it; a program that uses `gwz-core` could have. Now only a backend that is lent the terminal has it. On GitHub's Windows machine closing a busy SSH connection took 180 ms once, where its test allows 100 ms.
 - **Answered by the lane owner, 2027-01-01: NTLM and Digest with a password are not added** (see "Answered from 5.6"). To show that it works would need an account with a
   password on the test machine, which its rules do not allow, and code that signs in must not ship untried. The release notes say it.
 - **Asked until 2027-01-01, kept for the reasons: a Windows session that the server refuses.** Many company servers offer NTLM or Negotiate and a password. Someone who
@@ -250,9 +252,12 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   silent costs each call that takes one the limit on silence; a "no" (403, 404) of a proxy that passes requests on counts as the server's.
 - **Explained:** on the Windows test machine gwz-py's own Rust tests did not start (exit code 0xc00004bc), those of 1.1.0 neither. The program found the `python3.dll` of the
   store's stand-in first; with Python's own folder first on the path all of them pass. The test script now sets that.
-- **Seen in 5.7, older than it:** on the Windows test machine (24 processors) a run of the core's library tests fails in some of about 2,240 tests, others each
-  time, often with "The parameter is incorrect" (error 87) on opening a folder: `main` 9, 7 and 1, this step 11, 0 and 10. GitHub's Windows machine passed
-  them for 1.1.0. Whether the tests or the core's file code are at fault is not known.
+- **Seen in 5.7, explained on 2027-01-01: Windows itself opens the wrong thing.** On the Windows test machine a run of the core's library tests fails in some of about
+  2,240 tests, others each time, often with "The parameter is incorrect" (error 87): `main` 9, 7 and 1, step 5.7 11, 0 and 10. For a few milliseconds, every half minute or so under
+  load, opening a file or folder on its drive gives the whole disk volume instead, to any program. A small program that shares nothing with gwz and only opened files
+  that were there all the time read the first sector of the volume ("ReFS") instead: in 0, 7 and 10 of about 4 million opens in three rounds, in which 0, 11 and 22 tests of the
+  core failed. Alone it saw none. The drive is ReFS on a preview build of Windows (10.0.26300). GitHub's Windows machines (NTFS) pass all tests. Nothing in gwz causes it, and nothing
+  there can be relied on to notice it: a program that writes at such a moment could write to the volume. Evidence: `gwz-core-evidence`, runs of 2027-01-01.
 - **Size:** `gwz-http` 2,580 of 3,000 after its last planned step. Measured after each step; raising the limit is the operator's decision.
 - **A release from `main` before 5.8** would also have to publish `gwz-http`, `gwz-proxy` and `gwz-winauth`, which the development program uses. A fix release starts from the last tag instead.
 - **Total: 3,300, of which `gwz-http` 2,100 of its limit of 2,500.** The restart plan had 2,500 for the phase; it did not count
@@ -304,9 +309,21 @@ of them looks at that step alone.
 
 The network client of libgit2 is not in the program: of its HTTP code only the stub that refuses is left. On macOS the program needs Homebrew's OpenSSL no more.
 
-**Speed** (`build-targets/phase5/speed`, numbers in [GwzStatus.md](GwzStatus.md)): on macOS no cell is slower, neither against GitHub nor against a local server without delay
-(18.0 against 17.7 ms for one fetch, 76.8 against 78.5 for 32). On a Raspberry Pi 5 a fetch of 1 and of 16 repositories takes 53 and 41 ms more, of which about 30 ms is processor
-time of the whole command, little of it for reading the folder of certificates; 32 are faster. That is inside the 0.1 s and goes in the release notes.
+**Speed** (`build-targets/phase5/speed`, numbers in [GwzStatus.md](GwzStatus.md)). The first measurement was a miss: on Windows every command on HTTPS took 50 to 90 ms more
+than 1.1.0, and on a Raspberry Pi 5 a fetch of 1 repository 53 ms. A build that writes the time at each step (`trace.py`) showed where. Causes, and what was done:
+
+- rustls sends keys for X25519MLKEM768 and P-384 only, for it takes its groups in that order. GitHub's servers take X25519 and had to ask for it: one more way there and back for
+  each connection. The order is now X25519MLKEM768, X25519, P-256, P-384. Test: `a_server_that_takes_x25519_need_not_ask_for_a_key`.
+- `aws-lc` measures the jitter of the processor for its first random number, once in a program: 58 ms on the Pi, 22 to 38 ms on the Mac, 19 ms on Windows. It does so on a thread of its
+  own now, which `gwz` starts at once for `clone`, `fetch`, `pull` and `push` (`Http::get_ready`). Leaving it out (`AWS_LC_SYS_NO_JITTER_ENTROPY` at build time) would save more, but is a
+  choice about security, and was not made. SSH pays it too, since 1.1.0.
+- macOS and Windows check one certificate after the other, 5 to 30 ms each, so 32 connections waited for 32 equal answers. Connections that show the same certificates for the same
+  host now share one answer, and a good one is kept for a minute (`tls/once.rs`). That the server holds the key is still checked for each. The check asks Windows whether the
+  certificate was revoked, which costs about 15 ms, and stays.
+- The first address of a server was tried by a timer that was due at once. On Windows that takes up to 15 ms. Test: `no_timer_is_waited_for_before_the_first_address_is_tried`.
+- `gwz fetch` opened its repositories one after the other before it asked a server, 70 ms for 32 on Windows. It does so side by side now, in `gwz-core`, with `--jobs` at a time.
+
+Since then no cell is slower than the plan allows, which is 5 % or 20 ms, whichever is more, and 0.1 s on the Pi.
 
 ## 7. Questions for the operator: all answered as recommended, 2026-12-26
 
