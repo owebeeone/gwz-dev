@@ -13,7 +13,7 @@ process of its own if the user wants it: [GwzPhase6Plan.md](GwzPhase6Plan.md).
 | 1 | Release 1.2.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. The published Mac program and wheel were downloaded and tried: they clone and fetch over HTTPS, and a server that poses as another gets no password |
 | 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Done. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
 | 3 | Phase 6: one review by two reviewers | **Accepted.** They said no twice and found 11 faults that held up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](GwzPhase6-RemPlan.md) |
-| 4 | Release 1.3.0 | In progress. The whole test run passes on macOS, Linux and Windows. Next: the new crate `gwz-wire`, then the release |
+| 4 | Release 1.3.0 | In progress. The whole test run passes on macOS, Linux and Windows; on Windows 11 tests of the core failed at first and passed three times by themselves (the E: drive, below). The eleven crates are published at 0.3.0, `gwz-wire` for the first time. Next: `gwz-core`, `gwz-cli`, `gwz-py` |
 | 5 | Phase 7: a Python client that keeps its connections and frees its memory | Built as a draft, and its tests pass on macOS: [GwzPhase7Plan.md](GwzPhase7Plan.md). To do: Linux, Windows, speed, a review by two reviewers, release 1.4.0 |
 | 6 | Phase 8: commits and tags without `git` | After 5 |
 
@@ -33,8 +33,8 @@ process of its own if the user wants it: [GwzPhase6Plan.md](GwzPhase6Plan.md).
 
 Nothing holds the work up.
 
-- **Please keep the crates.io key for now.** It is needed once more, for the first publication of the new crate `gwz-wire`, before it expires on
-  2 January. This line changes when that is done. The other ten crates publish without it.
+- **The crates.io key is needed no more and can be deleted**, with the secret `CARGO_REGISTRY_TOKEN` of `gwz-crates`. All eleven crates have a trusted publisher.
+  If a crate is ever added, its first publication needs a new key for a moment.
 
 - **The E: drive of the Windows test machine is not to be trusted.** See "it is Windows" below. The data on it should be copied elsewhere, and the machine moved off the preview
   build of Windows, or the drive to NTFS. Whether to report it to Microsoft is the operator's choice.
@@ -42,6 +42,10 @@ Nothing holds the work up.
 ## Open
 
 Nothing that holds up the release.
+
+- Found 2027-01-01, and so in every release that uses libgit2: a part of Git's configuration that counts only for a folder (`[includeIf "gitdir:…"]`) does not count in gwz if the
+  folder is named through a symbolic link, or on Windows by its short name. Git compares with the name it was called by as well. What stands there, such as a proxy, is then not
+  used, without a word. With the resolved name in the configuration it works. To be mended with phase 8, which changes the libgit2 fork anyway.
 
 ## Done since the last look
 
