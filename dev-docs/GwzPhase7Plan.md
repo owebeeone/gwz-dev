@@ -1,6 +1,6 @@
 # GWZ phase 7: a Python client that lives long
 
-Status: **plan, 2027-01-01; work begins when 1.3.0 is out.** Phase 7 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md),
+Status: **steps 7.1 to 7.3 are built, 2027-01-01; step 7.4 is to do.** Phase 7 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md),
 and the operator's order of 2027-01-01 is to go on without asking. The choices below are the session's. Each says why.
 
 ## 1. What it is for
@@ -39,16 +39,21 @@ Out: sharing connections between programs (D3: no `gwz server`), and sharing the
 
 **`gwz-py`, native.** One class, `Host`, has what the module has now as functions and as a global store: `call`, `submit`, the events, the results. It keeps
 
-- the connector, as long as the settings that an operation reads from the environment equal those before. If they differ it makes a new one, and the old one ends with its last operation;
+- the connector, as long as the settings that an operation reads from the environment equal those before, and for ten minutes at most. After that, or if they differ, it makes a
+  new one, and the old one ends with its last operation. The ten minutes are because a connector reads the trusted certificates only once: one that is added or taken away counts
+  after that time, or at once after `close`;
 - the running calls and operations, each with what cancels it;
-- the records. The 100 last that have ended are kept, and a running one always.
+- the records. The 100 last that have ended are kept, and a running one always;
+- the outputs of `diff` and `log`, which had a global store each.
 
 `close` refuses new work, cancels what runs, waits for it, and lets go of the rest.
+
+A function of the module, `open_host`, makes it. The functions that the module had for all this are gone. They were never documented; the release notes say so.
 
 **`gwz-py`, Python.** `Client.close()` and `async with` close the host. Calls run on threads that do not hold up the end of Python, and at its end
 every open host is closed, for at most one second.
 
-**A or B, so both.** How many records to keep: `Client(keep_operations=100)`; `None` keeps all, as now. Whether to keep connections: `Client(keep_connections=True)`; `False` is as now.
+**A or B, so both.** How many records to keep: `Client(keep_operations=100)`; `None` keeps all, as now. Less than one is refused, as a result must be there when its own call asks for it. Whether to keep connections: `Client(keep_connections=True)`; `False` is as now.
 
 ## 4. Steps
 
@@ -71,3 +76,14 @@ The limit of the restart plan is 800 lines. Work stops at three times that.
 | L48a | Python ends within 2 s while a fetch waits for a silent server, for a call and for a submitted operation, with and without a cancel |
 | Close | After `close` the server sees all connections closed, and no thread of the connectors is left |
 | No harm | `gwz` is as fast as 1.3.0 |
+
+## 6. Built
+
+| | Lines changed in the sources | Tests |
+|---|---:|---:|
+| 7.1 | 183 added, 25 removed | 190 |
+| 7.2 and 7.3 | 769 added, 387 removed; some 200 of each are the same lines, indented | 294 |
+
+- The old Python package fails the test of the end of Python, with and without a submitted operation: it waits for the server.
+- `GwzPyResultRetentionPlan.md`, a draft of 2026-10-19 for the old `main` that was never reviewed, wanted records that only an explicit call releases. The plan that the operator
+  approved on 2026-12-24 took its aim and not its way. With `keep_operations=None` nothing is forgotten before the client is.
