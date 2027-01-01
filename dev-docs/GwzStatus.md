@@ -3,17 +3,18 @@
 Kept up to date by the session that does the work; the newest state is at the top of each list. The plan is
 [GwzPhase5Plan.md](GwzPhase5Plan.md), and the phases after it are in [GwzRestartPlan.md](GwzRestartPlan.md).
 
-**Updated 2027-01-01.** Latest release: **1.1.0** (2026-12-26). Next: **1.2.0**, HTTPS through gwz's own connector.
+**Updated 2027-01-01.** Latest release: **1.2.0** (2027-01-01), HTTPS through gwz's own connector. Next: **1.3.0**, the core in a
+process of its own if the user wants it: [GwzPhase6Plan.md](GwzPhase6Plan.md).
 
 ## Now
 
 | | Step | State |
 |---|---|---|
-| 1 | Settings file `~/.gwz.conf/config` for choices that can go two ways | Built and reviewed. Tests pass on macOS, Linux and Windows, but for a fault of Windows itself on the test machine (below) |
-| 2 | Crate names on crates.io, so that publishing needs no key | Done 2027-01-01 |
-| 3 | Publish the crates and the fork of libgit2 (step 5.8) | Done 2027-01-01: ten crates at 0.2.0, `gwz-git2` 0.21.1, `gwz-libgit2-sys` 0.18.9+1.9.7 |
-| 4 | Release 1.2.0 (step 5.9) | In progress: `gwz-core`, then `gwz-cli`, then `gwz-py` |
-| 5 | Phases 6 to 8: two processes, Python client, commits and tags without `git` | After 4 |
+| 1 | Release 1.2.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. The published Mac program and wheel were downloaded and tried: they clone and fetch over HTTPS, and a server that poses as another gets no password |
+| 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Built. All tests pass on macOS and Linux with the core in either place; Windows runs again with the corrections of step 4 |
+| 3 | Phase 6: proof run with the core under an account without keys, and what a child costs in time | Done. It works on Linux over SSH and HTTP, and found one defect, now mended. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
+| 4 | Phase 6: one review by two reviewers, then release 1.3.0 | Both reviewers said no and found 9 faults that hold up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](GwzPhase6-RemPlan.md). Next: the reviewers look again |
+| 5 | Phases 7 and 8: a Python client that lives long, commits and tags without `git` | After 4 |
 
 ## Decided by the operator, 2027-01-01
 
@@ -24,11 +25,15 @@ Kept up to date by the session that does the work; the newest state is at the to
 - A user name without a password in an address: `https.nameWithoutPassword`, built in as 1.1.0 did on each system.
   The session that does the work chose this default.
 
+- New settings of phase 6, chosen by the session: `core.process`, built in as `inside`, because it starts faster and is what 1.2.0 does;
+  `core.cloneHosts`, built in as `sameHost`, the safer one.
+
 ## Waits for the operator
 
 Nothing holds the work up.
 
-- The crates.io key is needed no more: all ten crates have a trusted publisher. It can be deleted.
+- **Please keep the crates.io key for now.** It is needed once more, for the first publication of the new crate `gwz-wire`, before it expires on
+  2 January. This line changes when that is done. The other ten crates publish without it.
 
 - **The E: drive of the Windows test machine is not to be trusted.** See "it is Windows" below. The data on it should be copied elsewhere, and the machine moved off the preview
   build of Windows, or the drive to NTFS. Whether to report it to Microsoft is the operator's choice.

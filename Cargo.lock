@@ -196,9 +196,9 @@ dependencies = [
 
 [[package]]
 name = "bitflags"
-version = "2.13.2"
+version = "2.13.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
+checksum = "c2d47281998f4d2ec3a63acf067df95af90e24463102b0e318f2bc3a979722cf"
 
 [[package]]
 name = "blake2"
@@ -1063,14 +1063,14 @@ dependencies = [
 
 [[package]]
 name = "gwz-connect"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "gwz-git-url",
 ]
 
 [[package]]
 name = "gwz-connect-testkit"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "gwz-connect",
  "gwz-git-url",
@@ -1078,11 +1078,11 @@ dependencies = [
 
 [[package]]
 name = "gwz-copy-contract"
-version = "0.0.14"
+version = "0.0.15"
 
 [[package]]
 name = "gwz-core"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "cap-fs-ext",
  "cap-std",
@@ -1105,6 +1105,7 @@ dependencies = [
  "gwz-repo-contract",
  "gwz-repo-factory",
  "gwz-repo-inspect",
+ "gwz-wire",
  "gwz-work-detector",
  "gwz-workspace-install",
  "libc",
@@ -1124,7 +1125,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-credentials"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aws-lc-rs",
  "base64ct",
@@ -1139,11 +1140,11 @@ dependencies = [
 
 [[package]]
 name = "gwz-family-model"
-version = "0.0.14"
+version = "0.0.15"
 
 [[package]]
 name = "gwz-family-store"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-family-model",
  "gwz-family-store-contract",
@@ -1153,14 +1154,14 @@ dependencies = [
 
 [[package]]
 name = "gwz-family-store-contract"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-family-model",
 ]
 
 [[package]]
 name = "gwz-git-url"
-version = "0.2.0"
+version = "0.3.0"
 
 [[package]]
 name = "gwz-git2"
@@ -1174,14 +1175,14 @@ dependencies = [
 
 [[package]]
 name = "gwz-history-check"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-repo-contract",
 ]
 
 [[package]]
 name = "gwz-http"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aws-lc-rs",
  "bytes",
@@ -1214,7 +1215,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-local-disposal"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-family-model",
  "gwz-family-store-contract",
@@ -1224,7 +1225,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-local-import"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-family-model",
  "gwz-repo-contract",
@@ -1232,14 +1233,14 @@ dependencies = [
 
 [[package]]
 name = "gwz-pool"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "gwz-connect",
 ]
 
 [[package]]
 name = "gwz-process"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cfg-if",
  "gwz-connect",
@@ -1250,7 +1251,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-proxy"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cfg-if",
  "gwz-connect",
@@ -1260,7 +1261,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-refcopy"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-copy-contract",
  "libc",
@@ -1270,11 +1271,11 @@ dependencies = [
 
 [[package]]
 name = "gwz-repo-contract"
-version = "0.0.14"
+version = "0.0.15"
 
 [[package]]
 name = "gwz-repo-factory"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-git-url",
  "gwz-repo-contract",
@@ -1282,7 +1283,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-repo-inspect"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-git-url",
  "gwz-git2",
@@ -1291,7 +1292,7 @@ dependencies = [
 
 [[package]]
 name = "gwz-ssh"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "aws-lc-rs",
  "base64ct",
@@ -1307,22 +1308,31 @@ dependencies = [
 
 [[package]]
 name = "gwz-winauth"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "cfg-if",
  "windows-sys 0.61.2",
 ]
 
 [[package]]
+name = "gwz-wire"
+version = "0.3.0"
+dependencies = [
+ "cfg-if",
+ "gwz-connect",
+ "gwz-git-url",
+]
+
+[[package]]
 name = "gwz-work-detector"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-repo-contract",
 ]
 
 [[package]]
 name = "gwz-workspace-install"
-version = "0.0.14"
+version = "0.0.15"
 dependencies = [
  "gwz-copy-contract",
  "gwz-family-model",
