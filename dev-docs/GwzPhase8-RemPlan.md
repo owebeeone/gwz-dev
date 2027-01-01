@@ -22,3 +22,20 @@ commits that Git does not. Test: `equal_ids_have_equal_hashes_whatever_lies_behi
 
 **Not done, for later:** gwz could start `git maintenance run --auto` itself when a repository has many loose objects and `git` is there. It costs one look into a folder for each commit.
 The three things that the review noted without counting them stay as they are.
+
+## Round 2
+
+Answers [GwzPhase8-Review-2.md](GwzPhase8-Review-2.md) (NO-GO: R1 to R12 closed but for a part of R6; N1 and N2 are P2, N3 and N4 P3; none architectural). Again one patch.
+
+| Finding | Correction | Test |
+|---|---|---|
+| N1 | Nothing ends `gwz` in the middle of a commit or tag that it makes itself. A Ctrl-C is heard by the operation, which reports after that repository. A second one, a closed terminal, `kill` and `SIGQUIT` wait until the repository is done, and then end `gwz` as before. Signals that were ignored stay ignored, as under `nohup`. Asking writes no lock. If a lock is there, the command fails before the first repository and names the file; it does not say that Git is needed | `no_signal_during_a_commit_leaves_a_lock`: twelve signals in commits of 20,000 files. `work_with_lock_files_is_finished_before_a_signal_ends_the_process`, `asking_writes_nothing`, `a_repository_that_is_locked_is_named_before_the_first_commit` |
+| N2 and the rest of R6 | Once for each operation that needs Git, `git --version` has to succeed. If not, the error names the reason and what `git` said | `a_git_that_does_not_work_is_no_git`: one that ends with 1, and one that may not be executed |
+| N3 | The lock is taken before looking for a merge in progress | By reading: the order of two lines in `commit_plan` |
+| N4 | An empty condition and `~//` go to Git | `a_condition_with_another_home_is_for_git` |
+
+**What stays:** a program in Python that is killed in the middle of a commit through `gwz-py` can leave the lock, as any program that uses a library can: a library does not take the signals of its program.
+`gwz-py` itself waits at the end of Python. On Windows the same holds for a closed window. `kill -9` and a crash leave it too, as with Git.
+
+**Found, outside this object and in every release:** commands that change the index through libgit2 without Git, such as `gwz add` and `gwz merge`, can leave `index.lock` behind in the same way when a signal comes at the
+wrong moment. What was made for N1 could guard them too.

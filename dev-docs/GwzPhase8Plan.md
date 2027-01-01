@@ -1,6 +1,6 @@
 # GWZ phase 8: everyday commands without the `git` program
 
-Status: **built, 2027-01-02; the [review](GwzPhase8-Review.md) said NO-GO, and its findings are [corrected](GwzPhase8-RemPlan.md).** What came out otherwise than planned is in section 6. Phase 8 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md) (decision D6, lessons L49 to L51),
+Status: **built, 2027-01-02; the [review](GwzPhase8-Review.md) and its [second round](GwzPhase8-Review-2.md) said NO-GO, and the findings are [corrected](GwzPhase8-RemPlan.md).** What came out otherwise than planned is in section 6. Phase 8 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md) (decision D6, lessons L49 to L51),
 and the operator's order of 2027-01-01 is to go on without asking. The choices below are the session's. Each says why.
 
 ## 1. What it is for
