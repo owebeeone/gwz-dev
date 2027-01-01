@@ -1,6 +1,6 @@
 # GWZ phase 7: a Python client that lives long
 
-Status: **steps 7.1 to 7.3 are built, 2027-01-01; step 7.4 is to do.** Phase 7 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md),
+Status: **built and accepted, 2027-01-01** ([GwzPhase7-RemPlan-2.md](GwzPhase7-RemPlan-2.md)); released as 1.4.0. Phase 7 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md),
 and the operator's order of 2027-01-01 is to go on without asking. The choices below are the session's. Each says why.
 
 ## 1. What it is for

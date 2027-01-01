@@ -5,6 +5,9 @@ Round 2, 2027-01-01, the last one allowed. Reviews: [GwzPhase7-ReviewCode-2.md](
 except for C N4, which is described. All corrections are one patch over `gwz-crates` and `gwz-py`, with the texts in `gwz-cli` and here. A finding is closed when its
 reviewer has checked it again.
 
+**Accepted 2027-01-01** at gwz-crates `f989abe`, gwz-py `851401b`: both reviewers say GO and have closed all findings, [GwzPhase7-ReviewCode-3.md](GwzPhase7-ReviewCode-3.md)
+and [GwzPhase7-ReviewSafety-3.md](GwzPhase7-ReviewSafety-3.md). The safety reviewer asks that the `fork` tests have run on Linux before the release.
+
 Both found two faults without knowing of each other: the order of the keys with two servers (C N1, S N2), and the child that only drops the client (C N2, S N1).
 
 | Finding | What changed | Closure test |

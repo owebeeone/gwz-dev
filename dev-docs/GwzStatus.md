@@ -14,8 +14,8 @@ Python client that lives long: [GwzPhase7Plan.md](GwzPhase7Plan.md).
 | 2 | Phase 6: `core.process = child`, for `gwz` and `gwz-py` | Done. A child costs 7 to 40 ms a command; without one, the speed is that of 1.2.0 |
 | 3 | Phase 6: one review by two reviewers | **Accepted.** They said no twice and found 11 faults that held up the release, all only with `core.process = child`. All are mended, each with a test: [GwzPhase6-RemPlan.md](history/GwzPhase6-RemPlan.md) |
 | 4 | Release 1.3.0 | `gwz-core` and `gwz` are on crates.io, and the five programs of `gwz` on GitHub. The published Mac program was installed in an empty home and tried: it clones in both modes, and a server that poses as another gets no password. `gwz-py`: GitHub builds the wheels |
-| 5 | Phase 7: a Python client that keeps its connections and frees its memory | Built. Both reviewers said no, with one severe fault (the end of Python could cut a write to a working tree in half) and eight lesser ones that hold up the release. All are mended, each with a test: [GwzPhase7-RemPlan.md](GwzPhase7-RemPlan.md). Next: the reviewers look again, all tests again, release 1.4.0 |
-| 6 | Phase 8: commits and tags without `git` | Planned: [GwzPhase8Plan.md](GwzPhase8Plan.md) |
+| 5 | Phase 7: a Python client that keeps its connections and frees its memory | **Accepted.** The two reviewers said no twice, with one severe fault (the end of Python could cut a write to a working tree in half) and ten lesser ones that held up the release, then yes. All are mended, each with a test: [GwzPhase7-RemPlan.md](GwzPhase7-RemPlan.md), [GwzPhase7-RemPlan-2.md](GwzPhase7-RemPlan-2.md). Next: release 1.4.0 |
+| 6 | Phase 8: commits, tags and path history without `git` | Being built: [GwzPhase8Plan.md](GwzPhase8Plan.md). `gwz-git` starts no program any more, and the libgit2 fork goes by the name of a folder that the user called it by (the fault with `gitdir:` below). `gwz log -- PATH` is being compared with Git over thousands of random histories |
 
 ## Decided by the operator, 2027-01-01
 
