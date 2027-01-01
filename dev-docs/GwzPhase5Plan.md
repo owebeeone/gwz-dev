@@ -102,18 +102,21 @@ with and without a helper. You see the possible gain next to the result of the e
 **What the lab cannot show:** a real company domain, Kerberos, and NTLM between two machines. This goes in the release notes, as before
 (L31a).
 
-### Result, 2026-12-26 (rows with a person still open)
+### Result, 2026-12-26 (the rows with a person: passed 2027-01-01 without one)
 
 **A is chosen.** The operator decided on 2026-12-26 to go on as if the two open rows pass, and to run them later: `attended.py` in the
-experiment's folder. **They must have run before 5.8 publishes `gwz-http`**; if one fails, the rule above applies then. A second agent checked the results and tried inputs of its own.
+experiment's folder. **They must have run before 5.8 publishes `gwz-http`**; if one fails, the rule above applies then. **They ran on 2027-01-01, with
+`gwz-http` itself, on GitHub's machines, which are thrown away after a run** (workflow "Machine" of gwz-crates, on every push from now on): an authority in the
+system's store of macOS 15 and of Windows is trusted while it is there, one for another host is not, and after it is taken out it is refused; the Windows machine proxy
+is used for `https` and `http`, its list of exceptions holds, and the user's own variable wins. `attended.py` need not be run any more. A second agent checked the results and tried inputs of its own.
 
 | Row | Result |
 |---|---|
 | 1, 2 Windows sign-in | Pass, with NTLM on one machine. 1,000 sign-ins leave nothing behind |
-| 3 Proxy | Pass, 56 cases on each system. **Open:** the real Windows machine proxy (needs a person) |
+| 3 Proxy | Pass, 56 cases on each system. The real Windows machine proxy: pass, 2027-01-01 |
 | 4 Silent server | Pass: cancel within 0.4 ms, time limit within 0.16 s. On macOS and Windows a few idle threads of the system's certificate check stay; they belong to the system and are accepted |
 | 5, 7, 8 | Pass on all three systems, after repairs in the program |
-| 6 Certificates | Pass on Linux. **Open:** the macOS keychain and the Windows store (need a person). One regression on Linux, see below |
+| 6 Certificates | Pass on Linux. The macOS keychain and the Windows store: pass, 2027-01-01. One regression on Linux, see below |
 | 9 Speed | Linux: pass, at most 11 ms slower. macOS and Windows with a stand-in for TLS on libgit2's side: pass after a repair. macOS against GitHub, real TLS for both: 5% to 9% faster than libgit2 |
 | 10 Build | Pass, 25 to 37 s; about 2 to 2.5 MB more in the binary. On Windows shown with the tools hidden, not on a clean machine |
 
@@ -163,14 +166,13 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   development program is `gwz-cli/examples/gwz_over_https.rs`. On 2026-12-27 it cloned, fetched and pulled from GitHub (macOS), and from a local server,
   plain and encrypted, on all three systems. For the release notes: a certificate with its host in the common name alone is refused on macOS and Linux;
   Windows, which checks certificates itself, takes it.
-- **Open from 5.3:** macOS refuses a named self-signed certificate that has no purpose, as `openssl req -x509` makes it, and Git takes it: look again at the
-  attended run. `gwz-http` and `gwz-ssh` each race a host's addresses, because no shared crate may hold a runtime.
+- **Open from 5.3:** macOS refuses a named self-signed certificate that has no purpose, as `openssl req -x509` makes it, and Git takes it. `gwz-http` and `gwz-ssh` each race a host's addresses, because no shared crate may hold a runtime.
 - **5.4 as built (2026-12-27): `gwz-http` +377 lines** (planned 300), now 1,649; `gwz-winauth` 41; gwz-core +130. The core chooses the proxy of Git's
   configuration, because libgit2 does not tell its own choice and does not match hosts as Git does; `gwz-http` knows the proxies of the environment and of the
   Windows machine. All 56 cases of the experiment are tests. A clone reads the settings once its repository exists, so one behind
   `includeIf "gitdir:..."` counts. The development program cloned and fetched through proxies on all three systems, with a sign-in, by configuration and by
   environment. Said in the documentation: no credential helper is asked for a proxy's password; `http.proxySSLCAInfo` is not read, and set for an `https://` proxy it is a failure.
-- **Open from 5.4:** the real Windows machine proxy, at the attended run. `gwz-pool` marks a server as down by host and port, so for about 5 s a dead proxy
+- **Open from 5.4:** `gwz-pool` marks a server as down by host and port, so for about 5 s a dead proxy
   of one repository also stops another repository that reaches the same server through another proxy. Behind a proxy that forwards plain `http://`, a server
   that cannot be reached is told as refused (502).
 - **5.5 as built (2026-12-27): `gwz-http` +847 lines** (planned 800), now **2,496 of its limit of 2,500**; gwz-core about +16. A password goes to the scheme,
@@ -214,6 +216,10 @@ user named, with its name and dates still checked. Step 5.3 builds it, with test
   did: `askHelper` on Windows, `try` elsewhere; the lane owner's choice). They are in `~/.gwz.conf/config`, in Git's format, which the core reads through libgit2
   when a command first reaches a server over HTTPS or HTTP, and writes if there is none. A workspace cannot set them: they decide where a password goes. With `stop`
   a refusal is also a warning, once for a server, so a clone that leaves out a private member is no longer silent about it. Documentation: `gwz-cli/docs/Settings.md`.
+  One reviewer looked at the change, as it says where a password goes: NO-GO with two faults in the documentation, then GO.
+- **Seen on 2027-01-01, in tests:** the Ctrl-C test failed in 3 of 286 runs on a busy Mac, because one of its two remotes was a folder, and a Ctrl-C while libgit2
+  works with a folder ends `gwz` without an answer, as intended. Both are silent servers now: 0 of 343. On Linux one test of the core failed once with "git was stopped: the
+  operation was cancelled", though nobody had cancelled; not explained. On GitHub's Windows machine closing a busy SSH connection took 180 ms once, where its test allows 100 ms.
 - **Answered by the lane owner, 2027-01-01: NTLM and Digest with a password are not added** (see "Answered from 5.6"). To show that it works would need an account with a
   password on the test machine, which its rules do not allow, and code that signs in must not ship untried. The release notes say it.
 - **Asked until 2027-01-01, kept for the reasons: a Windows session that the server refuses.** Many company servers offer NTLM or Negotiate and a password. Someone who
@@ -278,6 +284,30 @@ Through commands of the released build, on three systems:
 The two reviewers the rules allow for releases and secrets are used once, on the whole phase before 5.8. At the first step that handles passwords, 5.5, one
 of them looks at that step alone.
 
+### The state of these points, 2027-01-01
+
+| | Test that passes |
+|---|---|
+| L7 | gwz-core `without_a_connector_no_address_of_a_network_is_reached`; gwz-cli `a_git_address_is_refused_and_says_what_to_use` |
+| L27 | `a_silent_server_is_given_up_on_at_every_stage`, on Windows too |
+| L28 | `a_new_connection_is_signed_in_before_a_push_which_is_sent_once`; the real NTLM and Negotiate pushes of `winrows.py` |
+| L29 | `a_refused_session_is_the_end_of_it`, `after_a_refused_session_the_helper_is_asked_if_the_rules_say_so`; `winrows.py` |
+| L30, L31a | The release notes |
+| L31 | `the_sign_in_is_tied_to_the_certificate`; `winrows.py`, "tied to the certificate" and "another certificate in between" |
+| L32 | `a_new_round_does_not_start_the_time_of_a_sign_in_again`, `a_step_that_takes_long_holds_nobody` |
+| L33 | The twelve tests of `redirects.rs` |
+| L34 | `the_cases_are_answered_as_git_answers_them`; workflow "Machine" |
+| L35, L35a | `certificates_are_read_once_for_a_connector`, `the_files_of_both_variables_are_trusted`; workflow "Machine" |
+| L36 | `a_helper_is_asked_after_a_refusal_and_once_for_a_path`, `nothing_that_was_refused_is_offered_again` |
+| L39 | `no_text_shows_a_password`, `nothing_shown_holds_the_address_the_name_or_the_password` |
+| L44 | `check_no_credential_code.py` in the core's CI |
+
+The network client of libgit2 is not in the program: of its HTTP code only the stub that refuses is left. On macOS the program needs Homebrew's OpenSSL no more.
+
+**Speed** (`build-targets/phase5/speed`, numbers in [GwzStatus.md](GwzStatus.md)): on macOS no cell is slower, neither against GitHub nor against a local server without delay
+(18.0 against 17.7 ms for one fetch, 76.8 against 78.5 for 32). On a Raspberry Pi 5 a fetch of 1 and of 16 repositories takes 53 and 41 ms more, of which about 30 ms is processor
+time of the whole command, little of it for reading the folder of certificates; 32 are faster. That is inside the 0.1 s and goes in the release notes.
+
 ## 7. Questions for the operator: all answered as recommended, 2026-12-26
 
 The restart plan expected questions on the HTTPS library and on Windows sign-in to come with P2 and P3. H1 and H2 are those.
@@ -310,7 +340,7 @@ Settled already and not asked again: the order of the phases (D2), no way back t
 ## 9. Findings on the way, not part of this phase
 
 - `gwz-core/docs/GitBackend.md` says that on Windows a credential helper comes before the logon session. Measured on 1.0.17
-  it is the other way round. The document should be corrected in 5.9 with the other documentation.
+  it is the other way round. (Done in 5.7: the document leaves signing in to the connectors, and `gwz-cli/docs/Settings.md` gives the order.)
 - The restart plan's L41 is out of date where probe P5 corrected it.
 
 ## 10. Limits of this plan
