@@ -37,5 +37,15 @@ Answers [GwzPhase8-Review-2.md](GwzPhase8-Review-2.md) (NO-GO: R1 to R12 closed 
 **What stays:** a program in Python that is killed in the middle of a commit through `gwz-py` can leave the lock, as any program that uses a library can: a library does not take the signals of its program.
 `gwz-py` itself waits at the end of Python. On Windows the same holds for a closed window. `kill -9` and a crash leave it too, as with Git.
 
-**Found, outside this object and in every release:** commands that change the index through libgit2 without Git, such as `gwz add` and `gwz merge`, can leave `index.lock` behind in the same way when a signal comes at the
-wrong moment. What was made for N1 could guard them too.
+**Found, outside this object and in every release:** other commands that change the index through libgit2, such as `gwz merge`, `gwz stash` and a switch of branches, can leave `index.lock` behind in the same way when a
+signal comes at the wrong moment. What was made for N1 could guard them too.
+
+## Round 3
+
+[GwzPhase8-Review-3.md](GwzPhase8-Review-3.md): **GO.** Its two findings of P3 and its remark on `gwz commit` are mended after it, in a few lines:
+
+| Finding | Correction | Test |
+|---|---|---|
+| N5 | The signal is noted before the handler looks whether it may end `gwz` | By reading: the order of two registrations. The reviewer's copy of these lines lost none of 2,000,000 signals in this order |
+| N6 | The lock is looked for before every commit, whoever makes it | `a_repository_that_is_locked_is_named_before_the_first_commit`, now with a hook, `-a` and `git.commits = program` |
+| `gwz commit` stages `gwz.conf` in the root outside the guard | The writing of the index in `stage_paths` is guarded, and so that of `gwz add`. A Ctrl-C then ends `gwz` as before, when the index is written | `a_commit_a_tag_and_the_writing_of_an_index_are_work_to_finish` |

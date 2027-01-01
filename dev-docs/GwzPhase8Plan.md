@@ -1,6 +1,6 @@
 # GWZ phase 8: everyday commands without the `git` program
 
-Status: **built, 2027-01-02; the [review](GwzPhase8-Review.md) and its [second round](GwzPhase8-Review-2.md) said NO-GO, and the findings are [corrected](GwzPhase8-RemPlan.md).** What came out otherwise than planned is in section 6. Phase 8 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md) (decision D6, lessons L49 to L51),
+Status: **built, 2027-01-02; the [review](GwzPhase8-Review.md) and its [second round](GwzPhase8-Review-2.md) said NO-GO, the findings are [corrected](GwzPhase8-RemPlan.md), and the [third round](GwzPhase8-Review-3.md) said GO.** What came out otherwise than planned is in section 6. Phase 8 itself was approved on 2026-12-24 with [GwzRestartPlan.md](GwzRestartPlan.md) (decision D6, lessons L49 to L51),
 and the operator's order of 2027-01-01 is to go on without asking. The choices below are the session's. Each says why.
 
 ## 1. What it is for
@@ -80,12 +80,12 @@ For the special forms of Git (`:(exclude)`, `*`, and so on) it starts `git rev-l
 - **The reads (8.5):** `gwz-core` uses those of `gwz-git` and lost its own, 13 in all. `read_commit` has no user in gwz; it stays as the way to read back a commit that the crate has made.
 - **A commit that Ctrl-C stopped** is told as "git commit was stopped", no longer "git was stopped".
 
-Measured on a Mac, median, against the released 1.3.0:
+Measured on a Mac after the corrections, median, against the released 1.3.0. The corrections of the review cost 6 ms of the commit:
 
 | | 1.3.0 | New |
 |---|---:|---:|
-| `gwz commit`, 19 repositories and the root | 458 ms | 96 ms |
-| `gwz tag`, 20 and the root | 258 ms | 47 ms |
-| `gwz log -n 20 -- PATH`, 4,000 commits | 208 ms | 12 ms |
-| `gwz log -n 1000 -- PATH`, 4,000 commits | 16,174 ms | 70 ms |
+| `gwz commit`, 19 repositories and the root | 469 ms | 107 ms |
+| `gwz tag`, 20 and the root | 251 ms | 49 ms |
+| `gwz log -n 20 -- PATH`, 4,000 commits | 211 ms | 11 ms |
+| `gwz log -n 1000 -- PATH`, 4,000 commits | 16,792 ms | 76 ms |
 | `gwz --version` | 6.1 ms | 6.3 ms |
