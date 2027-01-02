@@ -3,8 +3,8 @@
 Kept up to date by the session that does the work; the newest state is at the top of each list. The plan is
 [GwzRestartPlan.md](GwzRestartPlan.md); each phase has a plan of its own.
 
-**Updated 2027-01-02.** Latest release: **1.5.0** (2027-01-02), everyday commands without `git`: [GwzPhase8Plan.md](GwzPhase8Plan.md).
-**With it the plan of 2026-12-24 is done, all nine phases, 0 to 8.** What could come next is under "Open".
+**Updated 2027-01-02.** Latest release: **1.5.1** (2027-01-02), faults of `gwz merge`. Before it 1.5.0, everyday commands without `git`: [GwzPhase8Plan.md](GwzPhase8Plan.md).
+**With 1.5.0 the plan of 2026-12-24 is done, all nine phases, 0 to 8.** What could come next is under "Open".
 
 ## Now
 
@@ -18,6 +18,7 @@ Kept up to date by the session that does the work; the newest state is at the to
 | 6 | Release 1.4.0 | Done: `gwz-core` and `gwz` on crates.io, five programs on GitHub, `gwz` on PyPI with five wheels. GitHub's tests held it up, for a good reason: with Python 3.10 and 3.11 on Linux, a program that ended while a call still waited for a server ended as crashed. The cause was found and reproduced on the Raspberry Pi, where it came in 8 of 8 rounds and with the mended client in none. The published Mac program was tried in an empty home: it clones and fetches in both modes, and a server that poses as another gets no password |
 | 7 | Phase 8: commits, tags and path history without `git` | **Accepted** in the third round. The reviewer said no twice and found eight faults that held up the release. The worst two: a commit at the same moment as another `git` command could undo that command's work, and a Ctrl-C during a commit could leave a lock that stops Git in that repository. All are mended, and all tests pass on macOS, Linux and Windows. On the Mac, against 1.3.0: a commit in 20 repositories takes 107 ms, not 469; a tag 49, not 251; `gwz log -n 1000 -- PATH` over 4,000 commits 0.08 s, not 17 s |
 | 8 | Release 1.5.0 | Done: first the fork of `git2` and `libgit2` (0.21.2) and `gwz-git` 0.1.0, then `gwz-core`, `gwz` and `gwz-py` as before. Everything is on crates.io, GitHub (five programs) and PyPI (five wheels). The published Mac program and wheel were tried in an empty home with no `git` to be found: they clone and fetch in both modes, commit, tag and list, Git finds the result in order, and a server that poses as another gets no password |
+| 9 | Release 1.5.1 | Done: `gwz-core`, `gwz` and `gwz-py`, on crates.io, GitHub (five programs) and PyPI (five wheels). One reviewer, three rounds: said no twice, and the third time only to a sentence in the notes. The published Mac program and wheel were tried: an abort keeps the work in a submodule, and a nested repository is not deleted |
 
 ## Decided by the operator, 2027-01-01
 
@@ -62,7 +63,7 @@ Nothing that holds up the release.
 
 ## Done since the last look
 
-- **The three faults of `gwz merge` are mended, for 1.5.1.** All are older than 1.5.0, and each has tests.
+- **The three faults of `gwz merge` are mended, with 1.5.1.** All are older than 1.5.0, and each has tests.
   - It stopped for good after it had moved a submodule's commit, because the submodule's own files stay behind, as with Git. What is checked out in a submodule no longer counts as work in the
     way. A conflict in a submodule's commit, which also got stuck, can be resolved or aborted. `gwz pull` had the same fault after its move.
   - It stopped with `MergeDrift` if a `gwz commit` in a member had left the lock staged in the root. That lock now goes into the commit of the merge. Other changes in `gwz.conf` are refused before
